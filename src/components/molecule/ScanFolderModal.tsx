@@ -2,7 +2,8 @@ import { useCallback, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useLibraryStore } from "@/stores/library-store";
 import { useUIStore } from "@/stores/ui-store";
-import { invoke } from "@tauri-apps/api/core";
+import { open } from "@tauri-apps/plugin-dialog";
+import * as api from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { FolderOpen, ArrowRight, Loader2 } from "lucide-react";
@@ -24,12 +25,16 @@ export function ScanFolderModal() {
   const handleChooseFolder = useCallback(async () => {
     setIsChoosing(true);
     try {
-      const selected = await invoke<string | null>("choose_folder");
-      if (selected) {
+      const selected = await open({
+        directory: true,
+        multiple: false,
+        title: "Select Music Folder",
+      });
+      if (selected && typeof selected === "string") {
         setFolderPath(selected);
       }
     } catch (err) {
-      console.error("Failed to choose folder via tauri:", err);
+      console.error("Failed to open folder dialog:", err);
     } finally {
       setIsChoosing(false);
     }
@@ -39,11 +44,8 @@ export function ScanFolderModal() {
     if (!folderPath.trim()) return;
     setIsScanning(true);
     try {
-      try {
-        await invoke<string>("scan_folder", { folderPath: folderPath.trim() });
-      } catch {
-        await scanFolderStore(folderPath.trim());
-      }
+      await api.libraryScan(folderPath.trim());
+      await scanFolderStore(folderPath.trim());
       if (trackCount === 0) {
         await navigate({ to: "/library" });
       }

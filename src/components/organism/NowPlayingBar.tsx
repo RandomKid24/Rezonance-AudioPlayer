@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { useRef, useState, useCallback } from "react";
 import {
   Play,
   Pause,
@@ -23,8 +24,6 @@ import {
 } from "@/lib/utils";
 import { usePlayerStore } from "@/stores/player-store";
 import { useLibraryStore } from "@/stores/library-store";
-import * as api from "@/lib/api";
-import type { MouseEvent } from "react";
 
 export function NowPlayingBar() {
   const { t } = useTranslation();
@@ -51,81 +50,52 @@ export function NowPlayingBar() {
   } = usePlayerStore();
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
 
-  const effectiveVolume = muted ? 0 : volume;
+  // Local drag state so controlled React inputs don't fight the drag
+  const [localVolume, setLocalVolume] = useState<number | null>(null);
+  const volumeDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const displayVolume = localVolume !== null ? localVolume : (muted ? 0 : volume);
   const progress = duration > 0 ? (position / duration) * 100 : 0;
 
-  const handleProgressClick = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const percent = x / rect.width;
-    const seekMs = Math.floor(percent * duration);
-    seek(seekMs);
-    api.playerSeek(seekMs).catch(() => {});
-  };
+  const handleVolumeChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = parseFloat(e.target.value);
+    // Update local state immediately for smooth UI
+    setLocalVolume(val);
+    // Debounce the IPC call to avoid flooding the Rust backend
+    if (volumeDebounce.current) clearTimeout(volumeDebounce.current);
+    volumeDebounce.current = setTimeout(() => {
+      setVolume(val);
+      setLocalVolume(null); // release local control back to store
+    }, 50);
+  }, [setVolume]);
 
-  const handleVolumeClick = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const percent = Math.max(0, Math.min(1, x / rect.width));
-    setVolume(percent);
-    api.playerSetVolume(percent).catch(() => {});
-  };
+  const handleVolumeWheel = useCallback((e: React.WheelEvent) => {
+    e.preventDefault();
+    const current = muted ? 0 : volume;
+    const delta = e.deltaY < 0 ? 0.05 : -0.05;
+    const next = Math.max(0, Math.min(1, current + delta));
+    setVolume(next);
+  }, [volume, muted, setVolume]);
 
-  const handleTogglePlay = () => {
-    togglePlay();
-    api.playerToggle().catch(() => {});
-  };
-
-  const handleNext = () => {
-    next();
-    api.playerNext().catch(() => {});
-  };
-
-  const handlePrevious = () => {
-    previous();
-    api.playerPrevious().catch(() => {});
-  };
-
-  const handleToggleMute = () => {
-    toggleMute();
-    api.playerToggleMute().catch(() => {});
-  };
-
-  const handleToggleShuffle = () => {
-    toggleShuffle();
-    api.playerToggleShuffle().catch(() => {});
-  };
-
-  const handleToggleRepeat = () => {
-    toggleRepeat();
-    api.playerCycleRepeat().catch(() => {});
-  };
-
-  const handleSkipForward = () => {
-    skipForward();
-    api.playerSeekRelative(10000).catch(() => {});
-  };
-
-  const handleSkipBackward = () => {
-    skipBackward();
-    api.playerSeekRelative(-10000).catch(() => {});
-  };
+  const handleSeekChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    seek(Number(e.target.value));
+  }, [seek]);
 
   const VolumeIcon =
-    effectiveVolume === 0 || muted
+    displayVolume === 0 || muted
       ? VolumeX
-      : effectiveVolume < 0.5
+      : displayVolume < 0.5
         ? Volume1
         : Volume2;
 
   return (
     <>
       {error && (
-        <div className="flex items-center justify-center border-t border-red-500/20 bg-red-500/10 px-4 py-1.5">
+        <div className="flex items-center justify-center border-t border-red-500/20 bg-red-500/10 px-4 py-1.5 z-30">
           <p className="truncate text-xs font-semibold text-red-400">{error}</p>
         </div>
       )}
-      <div className="flex h-[80px] w-full flex-shrink-0 items-center justify-between border-t border-white/10 bg-[#14141c] px-6 z-30 shadow-2xl">
+      <div className="flex h-[80px] w-full flex-shrink-0 items-center justify-between border-t border-white/10 bg-[#14141c] px-6 z-30 shadow-2xl select-none">
         {/* Left: Track Info */}
         <div className="flex w-[280px] flex-shrink-0 items-center gap-3.5">
           {currentTrack ? (
@@ -183,7 +153,7 @@ export function NowPlayingBar() {
           {/* Transport buttons */}
           <div className="flex items-center gap-3">
             <button
-              onClick={handleToggleShuffle}
+              onClick={toggleShuffle}
               title={t("player.shuffle")}
               className={cn(
                 "rounded-lg p-1.5 transition-colors cursor-pointer",
@@ -194,7 +164,7 @@ export function NowPlayingBar() {
             </button>
 
             <button
-              onClick={handlePrevious}
+              onClick={previous}
               title={t("player.previous")}
               className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:text-white cursor-pointer"
             >
@@ -202,7 +172,7 @@ export function NowPlayingBar() {
             </button>
 
             <button
-              onClick={handleSkipBackward}
+              onClick={() => skipBackward(10000)}
               title={t("player.skipBackward")}
               className="flex items-center gap-0.5 rounded-lg px-2 py-1 text-zinc-400 transition-colors hover:text-white cursor-pointer"
             >
@@ -210,9 +180,8 @@ export function NowPlayingBar() {
               <span className="text-[10px] font-bold">10</span>
             </button>
 
-            {/* Indigo Accent Play/Pause CTA Button */}
             <button
-              onClick={handleTogglePlay}
+              onClick={togglePlay}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white transition-transform hover:scale-105 active:scale-95 shadow-lg shadow-indigo-600/30 cursor-pointer border border-indigo-400/30"
             >
               {isPlaying ? (
@@ -223,7 +192,7 @@ export function NowPlayingBar() {
             </button>
 
             <button
-              onClick={handleSkipForward}
+              onClick={() => skipForward(10000)}
               title={t("player.skipForward")}
               className="flex items-center gap-0.5 rounded-lg px-2 py-1 text-zinc-400 transition-colors hover:text-white cursor-pointer"
             >
@@ -232,7 +201,7 @@ export function NowPlayingBar() {
             </button>
 
             <button
-              onClick={handleNext}
+              onClick={next}
               title={t("player.next")}
               className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:text-white cursor-pointer"
             >
@@ -240,7 +209,7 @@ export function NowPlayingBar() {
             </button>
 
             <button
-              onClick={handleToggleRepeat}
+              onClick={toggleRepeat}
               title={t("player.repeat")}
               className={cn(
                 "rounded-lg p-1.5 transition-colors cursor-pointer",
@@ -255,54 +224,55 @@ export function NowPlayingBar() {
             </button>
           </div>
 
-          {/* Progress Scrubber with Indigo Thumb Circle */}
+          {/* Progress Scrubber */}
           <div className="flex w-full items-center gap-3">
             <span className="w-10 text-right text-xs font-medium text-zinc-400 tabular-nums font-mono">
               {formatDuration(position)}
             </span>
-            <div
-              className="group relative flex-1 cursor-pointer py-2"
-              onClick={handleProgressClick}
-            >
-              <div className="relative h-1.5 rounded-full bg-[#27272a] transition-all group-hover:h-2">
-                <div
-                  className="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-indigo-600 to-indigo-500 transition-[width] duration-75"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              <div
-                className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-indigo-400 shadow-md ring-2 ring-indigo-500/50 transition-transform group-hover:scale-125"
-                style={{ left: `calc(${progress}% - 7px)` }}
-              />
-            </div>
+            <input
+              type="range"
+              min={0}
+              max={duration || 100}
+              step={500}
+              value={position}
+              onChange={handleSeekChange}
+              aria-label="Track Progress"
+              className="flex-1 h-1.5 rounded-full cursor-pointer appearance-none outline-none"
+              style={{
+                background: `linear-gradient(to right, #6366f1 0%, #6366f1 ${progress}%, #27272a ${progress}%, #27272a 100%)`,
+              }}
+            />
             <span className="w-10 text-left text-xs font-medium text-zinc-400 tabular-nums font-mono">
               {formatDuration(duration)}
             </span>
           </div>
         </div>
 
-        {/* Right: Volume Slider with Indigo Thumb Circle */}
+        {/* Right: Volume Slider */}
         <div className="flex w-[200px] flex-shrink-0 items-center justify-end gap-3">
           <button
-            onClick={handleToggleMute}
+            onClick={toggleMute}
             title={t("player.mute")}
             className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:text-white cursor-pointer"
           >
             <VolumeIcon className="h-4 w-4" />
           </button>
           <div
-            className="group relative w-[110px] cursor-pointer py-2"
-            onClick={handleVolumeClick}
+            className="relative flex w-[110px] items-center"
+            onWheel={handleVolumeWheel}
           >
-            <div className="relative h-1.5 rounded-full bg-[#27272a] transition-all group-hover:h-2">
-              <div
-                className="absolute left-0 top-0 h-full rounded-full bg-gradient-to-r from-indigo-600 to-indigo-500 transition-[width] duration-75"
-                style={{ width: `${effectiveVolume * 100}%` }}
-              />
-            </div>
-            <div
-              className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-indigo-400 shadow-md ring-2 ring-indigo-500/50 transition-transform group-hover:scale-125"
-              style={{ left: `calc(${effectiveVolume * 100}% - 7px)` }}
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={displayVolume}
+              onChange={handleVolumeChange}
+              aria-label="Volume"
+              className="w-full h-1.5 rounded-full cursor-pointer appearance-none outline-none"
+              style={{
+                background: `linear-gradient(to right, #6366f1 0%, #6366f1 ${displayVolume * 100}%, #27272a ${displayVolume * 100}%, #27272a 100%)`,
+              }}
             />
           </div>
         </div>

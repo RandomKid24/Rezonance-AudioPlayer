@@ -186,12 +186,9 @@ impl PlayerEngine {
                                 inner.state.store(state_val, Ordering::Relaxed);
                             }
                         }
-                        "volume" => {
-                            if let PropValue::Double(vol) = value {
-                                let vol_0_1 = vol / 100.0;
-                                *inner.volume.lock().unwrap() = vol_0_1;
-                            }
-                        }
+                        // NOTE: we do NOT sync "volume" events back from MPV.
+                        // Our inner.volume is the source of truth. If we read MPV's
+                        // volume back here it overwrites whatever the user just set.
                         "mute" => {
                             if let PropValue::Bool(muted) = value {
                                 inner.muted.store(muted, Ordering::Relaxed);
@@ -262,9 +259,11 @@ impl PlayerEngine {
 
         if let Some(ref mpv) = self.mpv {
             let vol = *self.inner.volume.lock().unwrap();
-            tracing::info!("play_track: setting volume={}%, mute=no", vol * 100.0);
-            let _ = mpv.set_property_number("volume", vol * 100.0);
-            let _ = mpv.set_property_string("mute", "no");
+            let is_muted = self.inner.muted.load(Ordering::Relaxed);
+            let vol_str = format!("{:.1}", vol * 100.0);
+            tracing::info!("play_track: applying volume={}%, muted={}", vol * 100.0, is_muted);
+            let _ = mpv.command(&["set", "volume", &vol_str]);
+            let _ = mpv.set_property_string("mute", if is_muted { "yes" } else { "no" });
 
             tracing::info!("play_track: calling mpv loadfile...");
             if let Err(e) = mpv.load_file(&path) {
@@ -275,6 +274,10 @@ impl PlayerEngine {
                 return Err(e);
             }
             tracing::info!("play_track: mpv loadfile returned OK");
+
+            // Re-apply volume after loadfile (MPV can reset on new file)
+            let _ = mpv.command(&["set", "volume", &vol_str]);
+            let _ = mpv.set_property_string("mute", if is_muted { "yes" } else { "no" });
 
             let diag = mpv.get_diagnostic();
             tracing::info!(
@@ -457,7 +460,19 @@ impl PlayerEngine {
         let clamped = volume.clamp(0.0, 1.0);
         *self.inner.volume.lock().unwrap() = clamped;
         if let Some(ref mpv) = self.mpv {
-            let _ = mpv.set_property_number("volume", clamped * 100.0);
+            let vol_str = format!("{:.1}", clamped * 100.0);
+            // Use the "set" command — more reliable than set_property with MPV_FORMAT_DOUBLE
+            if let Err(e) = mpv.command(&["set", "volume", &vol_str]) {
+                tracing::warn!("set_volume command failed: {}", e);
+            } else {
+                tracing::info!("set_volume -> {} ({}%)", clamped, vol_str);
+            }
+            if clamped <= 0.001 {
+                let _ = mpv.set_property_string("mute", "yes");
+            } else {
+                self.inner.muted.store(false, Ordering::Relaxed);
+                let _ = mpv.set_property_string("mute", "no");
+            }
         }
         self.send_event(PlayerEventKind::VolumeChanged { volume: clamped });
         Ok(())

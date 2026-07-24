@@ -6,6 +6,7 @@ import { ScanFolderModal } from "@/components/molecule/ScanFolderModal";
 import { TrackInfoModal } from "@/components/molecule/TrackInfoModal";
 import { CreatePlaylistModal } from "@/components/molecule/CreatePlaylistModal";
 import { ConfirmDeleteModal } from "@/components/molecule/ConfirmDeleteModal";
+import { ChangelogModal } from "@/components/molecule/ChangelogModal";
 import { useUIStore } from "@/stores/ui-store";
 import { usePlayerStore } from "@/stores/player-store";
 import { useLibraryStore } from "@/stores/library-store";
@@ -80,6 +81,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       <TrackInfoModal />
       <CreatePlaylistModal />
       <ConfirmDeleteModal />
+      <ChangelogModal />
     </div>
   );
 }

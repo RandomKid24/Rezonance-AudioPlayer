@@ -13,9 +13,12 @@ import {
   RotateCcw,
   Save,
   Check,
+  Sparkles,
+  Info,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/stores/settings-store";
+import { useUIStore } from "@/stores/ui-store";
 import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
 import { Input } from "@/components/ui/Input";
@@ -356,20 +359,6 @@ function SettingsPage() {
             title={t("settings.ui")}
             subtitle="Interface appearance and layout preferences"
           >
-            <SettingRow label={t("settings.theme")} description="Application color theme">
-              <Select
-                value={settings.ui.theme}
-                onChange={(v) => updateUI("theme", v)}
-                options={[
-                  { label: "Dark Theme", value: "dark" },
-                  { label: "Light Theme", value: "light" },
-                  { label: "Follow System", value: "system" },
-                ]}
-              />
-            </SettingRow>
-            <SettingRow label={t("settings.fontSize")} description="Interface font size scale">
-              <NumberInput value={settings.ui.font_size} onChange={(v) => updateUI("font_size", v)} min={10} max={24} step={1} />
-            </SettingRow>
             <SettingRow label={t("settings.showSidebar")} description="Show navigation sidebar">
               <Toggle checked={settings.ui.show_sidebar} onChange={(v) => updateUI("show_sidebar", v)} />
             </SettingRow>
@@ -455,6 +444,28 @@ function SettingsPage() {
               ))}
             </div>
           </SectionCard>
+
+          {/* ABOUT & CHANGELOG */}
+          <SectionCard
+            icon={Info}
+            title="About & Changelog"
+            subtitle="Application information and release updates"
+          >
+            <SettingRow
+              label="Rezonance Audio Player"
+              description="Version 0.1.0 • High performance native audio player built with Tauri & MPV"
+            >
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => useUIStore.getState().openModal("changelog")}
+                className="gap-2"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                View What's New
+              </Button>
+            </SettingRow>
+          </SectionCard>
         </div>
 
         <div className="h-12" />
@@ -466,3 +477,4 @@ function SettingsPage() {
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 });
+

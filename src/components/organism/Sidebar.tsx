@@ -14,6 +14,7 @@ import {
   TrendingUp,
   Plus,
   PanelLeftClose,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/stores/ui-store";
@@ -220,6 +221,20 @@ export function Sidebar() {
           </div>
         </div>
       </nav>
+
+      {/* Footer: What's New / Changelog Button */}
+      <div className="p-3 border-t border-white/[0.08]">
+        <button
+          onClick={() => openModal("changelog")}
+          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-zinc-400 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer border border-transparent hover:border-white/10"
+        >
+          <Sparkles className="h-4 w-4 text-indigo-400" />
+          <span>What's New</span>
+          <span className="ml-auto rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-bold text-indigo-400">
+            v0.1.0
+          </span>
+        </button>
+      </div>
 
       {/* Resize handle */}
       <div

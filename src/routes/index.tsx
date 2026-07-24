@@ -144,7 +144,7 @@ export function HomePage() {
         <div>
           <div className="inline-flex items-center gap-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 px-3 py-1 text-xs font-semibold text-indigo-400 mb-3">
             <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
-            <span>Resonance Media</span>
+            <span>Rezonance</span>
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
             {getGreeting()}

@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/nicklasonmedia/tauri/v2/crates/tauri-cli/schema.json",
-  "productName": "Resonance",
+  "productName": "Rezonance",
   "version": "0.1.0",
-  "identifier": "com.resonance.app",
+  "identifier": "com.rezonance.app",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Resonance",
+        "title": "Rezonance",
         "width": 1280,
         "height": 800,
         "minWidth": 900,

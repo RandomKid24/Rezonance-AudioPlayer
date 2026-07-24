@@ -242,13 +242,24 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
   setVolume: (volume) => {
     const clamped = Math.max(0, Math.min(1, volume));
-    set({ volume: clamped, muted: clamped === 0 });
+    const isMuted = clamped === 0;
+    set({ volume: clamped, muted: isMuted });
     api.playerSetVolume(clamped).catch(() => {});
   },
 
   toggleMute: () => {
-    set((state) => ({ muted: !state.muted }));
-    api.playerToggleMute().catch(() => {});
+    const { muted, volume } = get();
+    const nextMuted = !muted;
+    let nextVolume = volume;
+    if (!nextMuted && volume === 0) {
+      nextVolume = 0.5;
+    }
+    set({ muted: nextMuted, volume: nextVolume });
+    if (nextVolume !== volume) {
+      api.playerSetVolume(nextVolume).catch(() => {});
+    } else {
+      api.playerToggleMute().catch(() => {});
+    }
   },
 
   toggleShuffle: () => {

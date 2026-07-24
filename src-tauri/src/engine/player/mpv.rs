@@ -213,11 +213,10 @@ impl MpvHandle {
                         return None;
                     }
                     let prop = &*(evt.data as *const RawPropertyData);
-                    let name = if !prop.name.is_null() {
-                        CStr::from_ptr(prop.name).to_string_lossy().to_string()
-                    } else {
+                    if prop.name.is_null() || prop.data.is_null() {
                         return None;
-                    };
+                    }
+                    let name = CStr::from_ptr(prop.name).to_string_lossy().to_string();
                     match prop.format {
                         MPV_FORMAT_DOUBLE => {
                             let val = *(prop.data as *const f64);
