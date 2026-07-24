@@ -129,9 +129,9 @@ pub struct UISettings {
 #[serde(default)]
 pub struct PrivacySettings {
     pub lastfm_scrobble: bool,
+    // TODO: Migrate session/token fields to platform keychain (macOS Keychain, Windows Credential Manager, Linux Secret Service)
     pub lastfm_session_id: Option<String>,
     pub listenbrainz_token: Option<String>,
-    pub discord_presence: bool,
     pub google_analytics: bool,
     pub crash_reporting: bool,
     pub usage_statistics: bool,
@@ -225,8 +225,16 @@ impl Default for LibrarySettings {
             ],
             exclude_patterns: vec![
                 ".*".to_string(),
+                #[cfg(target_os = "windows")]
                 "Thumbs.db".to_string(),
+                #[cfg(target_os = "windows")]
+                "desktop.ini".to_string(),
+                #[cfg(target_os = "windows")]
+                "IconCache.db".to_string(),
+                #[cfg(target_os = "macos")]
                 ".DS_Store".to_string(),
+                #[cfg(target_os = "linux")]
+                ".directory".to_string(),
             ],
             cover_art_filenames: vec![
                 "cover".to_string(),
@@ -318,7 +326,6 @@ impl Default for PrivacySettings {
             lastfm_scrobble: false,
             lastfm_session_id: None,
             listenbrainz_token: None,
-            discord_presence: true,
             google_analytics: false,
             crash_reporting: true,
             usage_statistics: false,

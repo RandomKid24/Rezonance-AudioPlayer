@@ -138,11 +138,15 @@ impl PlaylistEngine {
 
         for (idx, track) in tracks.iter().enumerate() {
             writeln!(file, "\t\t<track>")?;
-            writeln!(
-                file,
-                "\t\t\t<location>file://{}</location>",
-                track.file_path
-            )?;
+            let location = if cfg!(target_os = "windows") {
+                format!(
+                    "file:///{}",
+                    track.file_path.replace('\\', "/")
+                )
+            } else {
+                format!("file://{}", track.file_path)
+            };
+            writeln!(file, "\t\t\t<location>{}</location>", location)?;
             let title = track.title.as_deref().unwrap_or(&track.file_name);
             writeln!(file, "\t\t\t<title>{}</title>", title)?;
             if let Some(ref artist) = track.artist {

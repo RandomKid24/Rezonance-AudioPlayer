@@ -1,4 +1,5 @@
-use std::sync::Mutex;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 use tauri::State;
 
@@ -20,8 +21,9 @@ impl Default for AppState {
 
 #[derive(Default)]
 pub struct AppStateInner {
-    pub database: Option<Database>,
+    pub database: Option<Arc<Database>>,
     pub settings: Settings,
+    pub settings_path: Option<PathBuf>,
     pub player: Option<PlayerEngine>,
 }
 

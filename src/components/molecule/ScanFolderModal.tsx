@@ -3,7 +3,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { useLibraryStore } from "@/stores/library-store";
 import { useUIStore } from "@/stores/ui-store";
 import { open } from "@tauri-apps/plugin-dialog";
-import * as api from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { FolderOpen, ArrowRight, Loader2 } from "lucide-react";
@@ -44,7 +43,6 @@ export function ScanFolderModal() {
     if (!folderPath.trim()) return;
     setIsScanning(true);
     try {
-      await api.libraryScan(folderPath.trim());
       await scanFolderStore(folderPath.trim());
       if (trackCount === 0) {
         await navigate({ to: "/library" });
@@ -77,7 +75,7 @@ export function ScanFolderModal() {
               type="text"
               value={folderPath}
               onChange={(e) => setFolderPath(e.target.value)}
-              placeholder="/path/to/music/folder"
+              placeholder={navigator.userAgent.includes("Win") ? "C:\\path\\to\\music" : "/path/to/music/folder"}
               className="flex-1 rounded-md border border-border-default bg-base px-3 h-9 text-xs text-text-primary placeholder:text-text-tertiary transition-colors focus:border-accent outline-none"
             />
             <Button

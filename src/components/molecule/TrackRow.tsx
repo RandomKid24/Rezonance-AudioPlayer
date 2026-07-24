@@ -3,6 +3,7 @@ import { cn, formatDuration, getTrackDisplayTitle, getTrackDisplayArtist, getTra
 import { usePlayerStore } from "@/stores/player-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useUIStore } from "@/stores/ui-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import type { Track } from "@/types";
 
 interface TrackRowProps {
@@ -28,6 +29,7 @@ export function TrackRow({
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const openContextMenu = useUIStore((s) => s.openContextMenu);
   const openModal = useUIStore((s) => s.openModal);
+  const showAlbumArt = useSettingsStore((s) => s.settings.ui.show_album_art);
 
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
@@ -116,17 +118,19 @@ export function TrackRow({
 
       {/* Title + Artist + Thumbnail */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-md bg-accent text-text-primary flex items-center justify-center shadow-sm">
-          {track.album_art_path ? (
-            <img
-              src={track.album_art_path}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <Music className="h-4 w-4" />
-          )}
-        </div>
+        {showAlbumArt && (
+          <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-md bg-accent text-text-primary flex items-center justify-center shadow-sm">
+            {track.album_art_path ? (
+              <img
+                src={track.album_art_path}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Music className="h-4 w-4" />
+            )}
+          </div>
+        )}
         <div className="min-w-0 flex flex-col justify-center">
           <span
             className={cn(

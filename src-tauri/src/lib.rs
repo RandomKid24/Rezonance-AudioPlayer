@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::time::Duration;
 use tracing::info;
+use tauri_plugin_autostart::ManagerExt;
+use tauri_plugin_updater::UpdaterExt;
 
 pub mod commands;
 pub mod engine;
@@ -18,13 +21,30 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_window_state::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
         .setup(|app| {
             use tauri::Manager;
 
-            let app_data_dir = app
-                .path()
-                .app_data_dir()
-                .expect("Failed to resolve app data dir");
+            let app_data_dir = {
+                let exe_dir = std::env::current_exe()
+                    .ok()
+                    .and_then(|p| p.parent().map(|p| p.to_path_buf()))
+                    .unwrap_or_default();
+                if exe_dir.join("portable").exists() || exe_dir.join(".portable").exists() {
+                    exe_dir
+                } else {
+                    match app.path().app_data_dir() {
+                        Ok(p) => p,
+                        Err(e) => {
+                            tracing::error!("Failed to resolve app data dir: {}", e);
+                            return Ok(());
+                        }
+                    }
+                }
+            };
             let _ = std::fs::create_dir_all(&app_data_dir);
 
             let log_paths = engine::logging::init_logging(&app_data_dir.join("logs"));
@@ -41,7 +61,7 @@ pub fn run() {
             let database = match engine::database::Database::new(&db_path) {
                 Ok(db) => {
                     info!("Database initialized at {:?}", db_path);
-                    Some(db)
+                    Some(std::sync::Arc::new(db))
                 }
                 Err(e) => {
                     tracing::error!("Failed to initialize database: {}", e);
@@ -52,14 +72,241 @@ pub fn run() {
             let player = Some(engine::player::PlayerEngine::new());
             info!("Player engine initialized");
 
+            if let Some(ref p) = player {
+                p.apply_settings(&settings);
+                info!("Player settings applied");
+            }
+
             let state = state::AppState {
                 inner: std::sync::Mutex::new(state::AppStateInner {
                     database,
-                    settings,
+                    settings: settings.clone(),
+                    settings_path: Some(settings_path),
                     player,
                 }),
             };
             app.manage(state);
+
+            // ── Start on login ──
+            {
+                let autostart = app.autolaunch();
+                if settings.general.start_on_login {
+                    let _ = autostart.enable();
+                    info!("Start on login enabled");
+                } else {
+                    let _ = autostart.disable();
+                }
+            }
+
+            // ── System tray ──
+            let use_tray = settings.general.close_to_tray || settings.general.minimize_to_tray;
+            if use_tray {
+                use tauri::tray::TrayIconBuilder;
+                use tauri::menu::{MenuBuilder, MenuItemBuilder};
+
+                let show_item = MenuItemBuilder::with_id("show", "Show Rezonance").build(app)?;
+                let quit_item = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
+                let tray_menu = MenuBuilder::new(app)
+                    .item(&show_item)
+                    .item(&quit_item)
+                    .build()?;
+
+                let _tray = TrayIconBuilder::new()
+                    .menu(&tray_menu)
+                    .tooltip("Rezonance Music Player")
+                    .on_menu_event(move |app, event| {
+                        match event.id().as_ref() {
+                            "show" => {
+                                if let Some(w) = app.get_webview_window("main") {
+                                    let _ = w.show();
+                                    let _ = w.set_focus();
+                                }
+                            }
+                            "quit" => {
+                                app.exit(0);
+                            }
+                            _ => {}
+                        }
+                    })
+                    .on_tray_icon_event(|tray, event| {
+                        if let tauri::tray::TrayIconEvent::DoubleClick { .. } = event {
+                            let app = tray.app_handle();
+                            if let Some(w) = app.get_webview_window("main") {
+                                let _ = w.show();
+                                let _ = w.set_focus();
+                            }
+                        }
+                    })
+                    .build(app)?;
+                info!("System tray icon created");
+            }
+
+            // ── Close to tray / Minimize to tray ──
+            if use_tray {
+                let close_to_tray = settings.general.close_to_tray;
+                let minimize_to_tray = settings.general.minimize_to_tray;
+                if let Some(main_window) = app.get_webview_window("main") {
+                    let window_clone = main_window.clone();
+                    main_window.on_window_event(move |event| {
+                        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                            if close_to_tray || minimize_to_tray {
+                                api.prevent_close();
+                                let _ = window_clone.hide();
+                            }
+                        }
+                    });
+                }
+            }
+
+            if settings.general.check_updates {
+                let app_handle = app.handle().clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(Duration::from_secs(5)).await;
+                    match app_handle.updater() {
+                        Ok(updater) => match updater.check().await {
+                            Ok(update) => {
+                                if update.is_some() {
+                                    info!("Update available");
+                                }
+                            }
+                            Err(e) => {
+                                tracing::debug!("Update check failed: {}", e);
+                            }
+                        },
+                        Err(e) => {
+                            tracing::debug!("Updater not available: {}", e);
+                        }
+                    }
+                });
+            }
+
+            if settings.library.auto_scan && !settings.library.scan_paths.is_empty() {
+                let app_handle = app.handle().clone();
+                let interval_secs =
+                    (settings.library.scan_interval_minutes.max(1) * 60) as u64;
+                let scan_paths = settings.library.scan_paths.clone();
+                info!(
+                    "Starting auto-scan timer: every {}s for {} paths",
+                    interval_secs,
+                    scan_paths.len()
+                );
+                tauri::async_runtime::spawn(async move {
+                    let mut timer = tokio::time::interval(Duration::from_secs(interval_secs));
+                    timer.tick().await;
+                    loop {
+                        timer.tick().await;
+                        let app_h = app_handle.clone();
+                        tokio::task::spawn_blocking(move || {
+                            let state = app_h.state::<state::AppState>();
+                            let inner = match state.inner.lock() {
+                                Ok(guard) => guard,
+                                Err(poisoned) => poisoned.into_inner(),
+                            };
+                            if let Some(ref db) = inner.database {
+                                for path in &inner.settings.library.scan_paths {
+                                    let lib_id =
+                                        db.get_or_create_library(path, path, "local").ok();
+                                    if let Some(lid) = lib_id {
+                                        let mut scanner =
+                                            engine::library::LibraryScanner::new();
+                                        match scanner.scan_directory(
+                                            db.as_ref(),
+                                            std::path::Path::new(path),
+                                            lid,
+                                        ) {
+                                            Ok(stats) => {
+                                                let _ = db.update_library_scan(
+                                                    lid,
+                                                    stats.tracks_added as i64,
+                                                );
+                                                info!(
+                                                    "Auto-scan completed for {}: {} added",
+                                                    path, stats.tracks_added
+                                                );
+                                            }
+                                            Err(e) => tracing::warn!(
+                                                "Auto-scan failed for {}: {}",
+                                                path,
+                                                e
+                                            ),
+                                        }
+                                    }
+                                }
+                            }
+                        }).await.ok();
+                    }
+                });
+            }
+
+            if settings.library.watch_for_changes
+                && !settings.library.scan_paths.is_empty()
+            {
+                let app_handle = app.handle().clone();
+                let scan_paths = settings.library.scan_paths.clone();
+                info!("Starting file watcher for {} paths", scan_paths.len());
+                tauri::async_runtime::spawn(async move {
+                    let mut fw = match watcher::FileWatcher::new() {
+                        Ok(fw) => fw,
+                        Err(e) => {
+                            tracing::error!("Failed to create file watcher: {}", e);
+                            return;
+                        }
+                    };
+                    for path_str in &scan_paths {
+                        let path = std::path::PathBuf::from(path_str);
+                        if path.exists() {
+                            if let Err(e) = fw.watch(path, true) {
+                                tracing::warn!("Failed to watch {}: {}", path_str, e);
+                            }
+                        }
+                    }
+                    loop {
+                        tokio::time::sleep(Duration::from_secs(2)).await;
+                        let events = fw.get_events();
+                        if !events.is_empty() {
+                            info!("File watcher detected {} events", events.len());
+                            let app_h = app_handle.clone();
+                            tokio::task::spawn_blocking(move || {
+                                let state = app_h.state::<state::AppState>();
+                                let inner = match state.inner.lock() {
+                                    Ok(guard) => guard,
+                                    Err(poisoned) => poisoned.into_inner(),
+                                };
+                                if let Some(ref db) = inner.database {
+                                    for path_str in &inner.settings.library.scan_paths {
+                                        let lib_id = db
+                                            .get_or_create_library(
+                                                path_str, path_str, "local",
+                                            )
+                                            .ok();
+                                        if let Some(lid) = lib_id {
+                                            let mut scanner =
+                                                engine::library::LibraryScanner::new();
+                                            match scanner.scan_directory(
+                                                db.as_ref(),
+                                                std::path::Path::new(path_str),
+                                                lid,
+                                            ) {
+                                                Ok(stats) => {
+                                                    let _ = db.update_library_scan(
+                                                        lid,
+                                                        stats.tracks_added as i64,
+                                                    );
+                                                }
+                                                Err(e) => tracing::warn!(
+                                                    "Watcher rescan failed for {}: {}",
+                                                    path_str,
+                                                    e
+                                                ),
+                                            }
+                                        }
+                                    }
+                                }
+                            }).await.ok();
+                        }
+                    }
+                });
+            }
 
             Ok(())
         })

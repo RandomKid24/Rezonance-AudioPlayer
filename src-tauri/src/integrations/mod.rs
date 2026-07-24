@@ -1,4 +1,3 @@
-pub mod discord;
 pub mod dropbox;
 pub mod emby;
 pub mod ftp;

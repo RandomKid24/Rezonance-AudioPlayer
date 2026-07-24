@@ -70,13 +70,34 @@ impl Database {
     pub fn insert_track(&self, track: &Track) -> AppResult<i64> {
         let conn = self.conn.lock().unwrap();
         conn.execute(
-            "INSERT OR REPLACE INTO tracks (
+            "INSERT INTO tracks (
                 file_path, file_name, file_size, duration_ms, format,
                 title, artist, album, album_artist, track_number,
                 disc_number, year, genre, composer, comment,
                 bitrate, sample_rate, channels, album_art_path,
                 library_id, date_modified
-            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)",
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)
+            ON CONFLICT(file_path) DO UPDATE SET
+                file_name = excluded.file_name,
+                file_size = excluded.file_size,
+                duration_ms = excluded.duration_ms,
+                format = excluded.format,
+                title = excluded.title,
+                artist = excluded.artist,
+                album = excluded.album,
+                album_artist = excluded.album_artist,
+                track_number = excluded.track_number,
+                disc_number = excluded.disc_number,
+                year = excluded.year,
+                genre = excluded.genre,
+                composer = excluded.composer,
+                comment = excluded.comment,
+                bitrate = excluded.bitrate,
+                sample_rate = excluded.sample_rate,
+                channels = excluded.channels,
+                album_art_path = excluded.album_art_path,
+                library_id = excluded.library_id,
+                date_modified = excluded.date_modified",
             params![
                 track.file_path,
                 track.file_name,

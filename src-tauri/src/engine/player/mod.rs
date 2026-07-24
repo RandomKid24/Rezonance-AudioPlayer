@@ -1,6 +1,6 @@
 pub mod mpv;
 
-use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::mpsc;
 
 use crate::engine::database::Track;
+use crate::engine::settings::Settings;
 use crate::error::AppResult;
 
 use self::mpv::{MpvDiagnostic, MpvEvent, MpvHandle, PropValue};
@@ -50,11 +51,11 @@ struct PlayerInner {
     state: AtomicUsize,
     volume: Mutex<f64>,
     muted: AtomicBool,
-    position_ms: AtomicI32,
-    duration_ms: AtomicI32,
+    position_ms: AtomicI64,
+    duration_ms: AtomicI64,
     current_track: Mutex<Option<Track>>,
     queue: Mutex<Vec<Track>>,
-    queue_index: AtomicI32,
+    queue_index: AtomicI64,
     shuffle: AtomicBool,
     repeat: AtomicUsize,
     crossfade_enabled: AtomicBool,
@@ -67,11 +68,11 @@ impl Default for PlayerInner {
             state: AtomicUsize::new(0),
             volume: Mutex::new(0.8),
             muted: AtomicBool::new(false),
-            position_ms: AtomicI32::new(0),
-            duration_ms: AtomicI32::new(0),
+            position_ms: AtomicI64::new(0),
+            duration_ms: AtomicI64::new(0),
             current_track: Mutex::new(None),
             queue: Mutex::new(Vec::new()),
-            queue_index: AtomicI32::new(-1),
+            queue_index: AtomicI64::new(-1),
             shuffle: AtomicBool::new(false),
             repeat: AtomicUsize::new(0),
             crossfade_enabled: AtomicBool::new(false),
@@ -186,9 +187,6 @@ impl PlayerEngine {
                                 inner.state.store(state_val, Ordering::Relaxed);
                             }
                         }
-                        // NOTE: we do NOT sync "volume" events back from MPV.
-                        // Our inner.volume is the source of truth. If we read MPV's
-                        // volume back here it overwrites whatever the user just set.
                         "mute" => {
                             if let PropValue::Bool(muted) = value {
                                 inner.muted.store(muted, Ordering::Relaxed);
@@ -202,6 +200,16 @@ impl PlayerEngine {
                             }
                         }
                         _ => {}
+                    }
+                }
+                Some(MpvEvent::LogMessage { level, prefix, text }) => {
+                    // mpv log levels: 0=terminal, 1=panic, 2=fatal, 3=error,
+                    // 4=warn, 5=info, 6=status, 7=v, 8=trace, 9=debug
+                    match level {
+                        0..=3 => tracing::error!("mpv[{}] {}: {}", level, prefix, text.trim()),
+                        4 => tracing::warn!("mpv[{}] {}: {}", level, prefix, text.trim()),
+                        5..=6 => tracing::debug!("mpv[{}] {}: {}", level, prefix, text.trim()),
+                        _ => tracing::trace!("mpv[{}] {}: {}", level, prefix, text.trim()),
                     }
                 }
                 None => {}
@@ -225,11 +233,11 @@ impl PlayerEngine {
 
             // Read actual position from mpv
             if let Ok(pos_secs) = mpv.get_property_number("time-pos") {
-                let pos_ms = (pos_secs * 1000.0) as i32;
+                let pos_ms = (pos_secs * 1000.0) as i64;
                 inner.position_ms.store(pos_ms, Ordering::Relaxed);
 
                 let dur_secs = mpv.get_property_number("duration").unwrap_or(0.0);
-                let dur_ms = (dur_secs * 1000.0) as i32;
+                let dur_ms = (dur_secs * 1000.0) as i64;
                 inner.duration_ms.store(dur_ms, Ordering::Relaxed);
 
                 let _ = event_tx.send(PlayerEvent {
@@ -262,7 +270,6 @@ impl PlayerEngine {
             let is_muted = self.inner.muted.load(Ordering::Relaxed);
             let vol_str = format!("{:.1}", vol * 100.0);
             tracing::info!("play_track: applying volume={}%, muted={}", vol * 100.0, is_muted);
-            let _ = mpv.command(&["set", "volume", &vol_str]);
             let _ = mpv.set_property_string("mute", if is_muted { "yes" } else { "no" });
 
             tracing::info!("play_track: calling mpv loadfile...");
@@ -275,8 +282,21 @@ impl PlayerEngine {
             }
             tracing::info!("play_track: mpv loadfile returned OK");
 
-            // Re-apply volume after loadfile (MPV can reset on new file)
-            let _ = mpv.command(&["set", "volume", &vol_str]);
+            // Wait for mpv to open the audio output and start decoding
+            for attempt in 1..=10 {
+                std::thread::sleep(Duration::from_millis(50));
+                let diag = mpv.get_diagnostic();
+                if diag.ao.is_some() {
+                    tracing::info!("play_track: audio output opened after {}ms ({})", attempt * 50, diag.ao.as_deref().unwrap_or("?"));
+                    break;
+                }
+                if attempt == 10 {
+                    tracing::warn!("play_track: audio output still not open after 500ms — ao may be unavailable");
+                }
+            }
+
+            // Set volume AFTER the file is loaded and AO is open
+            let _ = mpv.set_property_string("volume", &vol_str);
             let _ = mpv.set_property_string("mute", if is_muted { "yes" } else { "no" });
 
             let diag = mpv.get_diagnostic();
@@ -316,7 +336,7 @@ impl PlayerEngine {
             *queue = tracks;
             self.inner
                 .queue_index
-                .store(start_index as i32, Ordering::Relaxed);
+                .store(start_index as i64, Ordering::Relaxed);
         }
         match self.get_current_track_from_queue() {
             Some(track) => {
@@ -387,7 +407,7 @@ impl PlayerEngine {
 
         let repeat = RepeatMode::from_usize(self.inner.repeat.load(Ordering::Relaxed));
         idx += 1;
-        if idx >= queue.len() as i32 {
+        if idx >= queue.len() as i64 {
             match repeat {
                 RepeatMode::All => idx = 0,
                 RepeatMode::Off => {
@@ -424,7 +444,7 @@ impl PlayerEngine {
 
         idx -= 1;
         if idx < 0 {
-            idx = queue.len() as i32 - 1;
+            idx = queue.len() as i64 - 1;
         }
 
         self.inner.queue_index.store(idx, Ordering::Relaxed);
@@ -442,7 +462,7 @@ impl PlayerEngine {
             let seek_secs = position.as_secs_f64();
             let _ = mpv.command(&["seek", &format!("{:.3}", seek_secs), "absolute"]);
         }
-        let pos_ms = position.as_millis() as i32;
+        let pos_ms = position.as_millis() as i64;
         self.inner.position_ms.store(pos_ms, Ordering::Relaxed);
         Ok(())
     }
@@ -461,9 +481,8 @@ impl PlayerEngine {
         *self.inner.volume.lock().unwrap() = clamped;
         if let Some(ref mpv) = self.mpv {
             let vol_str = format!("{:.1}", clamped * 100.0);
-            // Use the "set" command — more reliable than set_property with MPV_FORMAT_DOUBLE
-            if let Err(e) = mpv.command(&["set", "volume", &vol_str]) {
-                tracing::warn!("set_volume command failed: {}", e);
+            if let Err(e) = mpv.set_property_string("volume", &vol_str) {
+                tracing::warn!("set_volume failed: {}", e);
             } else {
                 tracing::info!("set_volume -> {} ({}%)", clamped, vol_str);
             }
@@ -528,7 +547,7 @@ impl PlayerEngine {
         if index < queue.len() {
             let removed = queue.remove(index);
             let current_idx = self.inner.queue_index.load(Ordering::Relaxed);
-            if (index as i32) < current_idx {
+            if (index as i64) < current_idx {
                 self.inner
                     .queue_index
                     .store(current_idx - 1, Ordering::Relaxed);
@@ -549,6 +568,66 @@ impl PlayerEngine {
             .crossfade_enabled
             .store(enabled, Ordering::Relaxed);
         *self.inner.crossfade_duration.lock().unwrap() = duration;
+    }
+
+    pub fn apply_settings(&self, settings: &Settings) {
+        self.set_crossfade(
+            settings.playback.crossfade_enabled,
+            settings.playback.crossfade_duration,
+        );
+
+        // Apply saved volume
+        let _ = self.set_volume(settings.playback.volume);
+        let _ = self.set_mute(settings.playback.mute);
+
+        if let Some(ref mpv) = self.mpv {
+            let gapless = if settings.playback.gapless_playback { "yes" } else { "no" };
+            let _ = mpv.set_property_string("gapless-playback", gapless);
+
+            let channels = match settings.audio.channels.as_str() {
+                "mono" => "mono",
+                "surround" => "5.1",
+                _ => "stereo",
+            };
+            let _ = mpv.set_property_string("audio-channels", channels);
+
+            if settings.playback.replay_gain_enabled {
+                let _ = mpv.set_property_string("replaygain", "yes");
+                let mode = match settings.playback.replay_gain_mode.as_str() {
+                    "album" => "album",
+                    "auto" => "auto",
+                    _ => "track",
+                };
+                let _ = mpv.set_property_string("replaygain-mode", mode);
+                let preamp = format!("{:.1}", settings.playback.replay_gain_preamp);
+                let _ = mpv.set_property_string("replaygain-preamp", &preamp);
+            } else {
+                let _ = mpv.set_property_string("replaygain", "no");
+            }
+
+            if settings.audio.enable_eq && !settings.audio.eq_bands.is_empty() {
+                let bands: Vec<String> = settings
+                    .audio
+                    .eq_bands
+                    .iter()
+                    .map(|v| format!("{:.1}", v))
+                    .collect();
+                let eq_str = bands.join(",");
+                let _ = mpv.set_property_string("equalizer", &eq_str);
+            }
+
+            let normalize = if settings.audio.volume_normalize { "yes" } else { "no" };
+            let _ = mpv.set_property_string("audio-normalize-downmix", normalize);
+
+            tracing::info!(
+                "Applied settings: gapless={}, channels={}, replaygain={}, eq={}, normalize={}",
+                settings.playback.gapless_playback,
+                settings.audio.channels,
+                settings.playback.replay_gain_enabled,
+                settings.audio.enable_eq,
+                settings.audio.volume_normalize,
+            );
+        }
     }
 
     pub fn get_state(&self) -> PlaybackState {
@@ -612,7 +691,7 @@ impl PlayerEngine {
     pub fn set_track_duration(&self, duration: Duration) {
         self.inner
             .duration_ms
-            .store(duration.as_millis() as i32, Ordering::Relaxed);
+            .store(duration.as_millis() as i64, Ordering::Relaxed);
     }
 
     pub fn get_mpv_diagnostic(&self) -> Option<MpvDiagnostic> {

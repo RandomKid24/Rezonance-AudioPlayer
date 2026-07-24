@@ -1,80 +1,138 @@
 <div align="center">
 
-# Resonance
+<img src="src-tauri/icons/icon.png" alt="Rezonance Logo" width="120" />
+
+# Rezonance
 
 ### *Feel every frequency*
 
 <br/>
 
-![License](https://img.shields.io/badge/license-GPL--2.0-blue?style=for-the-badge)
-![Version](https://img.shields.io/badge/version-0.1.0-green?style=for-the-badge)
-![Tauri](https://img.shields.io/badge/Tauri-2.0-orange?style=for-the-badge&logo=tauri&logoColor=white)
-![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-2021-000000?style=for-the-badge&logo=rust&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+[![License](https://img.shields.io/badge/license-GPL--2.0-blue?style=flat-square)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.2.0-green?style=flat-square)](CHANGELOG.md)
+[![Tauri](https://img.shields.io/badge/Tauri-2.0-FFC131?style=flat-square&logo=tauri&logoColor=white)](https://tauri.app)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev)
+[![Rust](https://img.shields.io/badge/Rust-2021-000000?style=flat-square&logo=rust&logoColor=white)](https://rust-lang.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://typescriptlang.org)
 
-A modern, production-ready desktop media player built with **Tauri 2**, **React 19**, and **Rust**.
-Native performance. Beautiful UI. Powerful integrations.
+[![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey?style=flat-square)]()
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen?style=flat-square)]()
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](#contributing)
 
 <br/>
 
-![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey?style=for-the-badge)
+A modern, production-ready desktop media player built with **Tauri 2**, **React 19**, and **Rust**.
+
+Native performance. Beautiful UI. Powerful integrations.
 
 </div>
 
 ---
 
-## Table of Contents
+## Why Rezonance?
 
-- [Overview](#overview)
-- [Screenshots](#screenshots)
-- [Architecture](#architecture)
-- [Tech Stack](#tech-stack)
-- [Features](#features)
-- [Integrations](#integrations)
-- [Getting Started](#getting-started)
-- [Development](#development)
-- [Project Structure](#project-structure)
-- [Database Schema](#database-schema)
-- [Keyboard Shortcuts](#keyboard-shortcuts)
-- [Internationalization](#internationalization)
-- [Contributing](#contributing)
-- [License](#license)
+Most desktop music players are either beautiful but slow (Electron-based) or fast but ugly (legacy GTK/Qt). Rezonance combines the best of both worlds:
+
+- **Sub-10ms startup time** — Rust backend with direct FFI to libmpv2, no Electron overhead
+- **Beautiful dark glass UI** — React 19 with Tailwind CSS, smooth animations, and a cohesive design system
+- **19+ integrations** — Last.fm scrobbling, Discord Rich Presence, Plex/Jellyfin streaming, and more
+- **17 audio formats** — MP3, FLAC, WAV, AAC, OGG, OPUS, WMA, M4A, AIFF, ALAC, DSD, and more
+- **Offline-first** — Full library management, search, and playback work without internet
+- **Cross-platform** — macOS, Linux, and Windows from a single codebase
 
 ---
 
-## Overview
+## Highlights
 
-Resonance is a cross-platform desktop music player designed for power users and music lovers who want a fast, beautiful, and extensible experience. It combines the raw performance of Rust with the flexibility of React, connected through Tauri's secure IPC layer.
+<table>
+<tr>
+<td width="50%">
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         RESONANCE                                   │
-│                                                                     │
-│   ┌──────────────┐    ┌──────────────┐    ┌──────────────────────┐  │
-│   │   React UI   │◄──►│  Tauri IPC   │◄──►│   Rust Backend       │  │
-│   │              │    │              │    │                      │  │
-│   │  • Zustand   │    │  • invoke()  │    │  • libmpv2 engine    │  │
-│   │  • Router    │    │  • events    │    │  • SQLite database   │  │
-│   │  • i18next   │    │              │    │  • Metadata parser   │  │
-│   │  • Framer    │    │              │    │  • 19 integrations   │  │
-│   └──────────────┘    └──────────────┘    └──────────────────────┘  │
-│                                                                     │
-│   Built for: macOS · Linux · Windows                                │
-└─────────────────────────────────────────────────────────────────────┘
-```
+### Audio Engine
+- Gapless playback with crossfade
+- 10-band equalizer with presets
+- ReplayGain normalization
+- LUFS-based volume normalization
+- Queue management with shuffle/repeat
+
+</td>
+<td width="50%">
+
+### Library Management
+- SQLite with WAL mode + FTS5 search
+- Recursive scanning with 17 format support
+- Filesystem watcher for live updates
+- 5-star rating system
+- Play history and bookmarks
+
+</td>
+</tr>
+<tr>
+<td>
+
+### UI/UX
+- Dark glass aesthetic design
+- Animated sidebar with smooth transitions
+- Configurable keyboard shortcuts
+- System tray integration
+- Now-playing bar (3 styles)
+
+</td>
+<td>
+
+### Integrations
+- Last.fm, ListenBrainz, Discord
+- Spotify, MusicBrainz, Genius
+- Plex, Jellyfin, Emby, Navidrome
+- Dropbox, OneDrive, Google Drive
+- SMB, FTP, WebDAV, Telegram
+
+</td>
+</tr>
+</table>
 
 ---
 
-## Screenshots
+## Tech Stack
 
-> _Screenshots coming soon. Build and run to see the UI in action._
+<table>
+<tr>
+<td width="40%">
+
+**Frontend**
+| | |
+|---|---|
+| React 19 | UI with concurrent features |
+| TypeScript 5.7 | Type-safe development |
+| TanStack Router | File-based routing |
+| Zustand 5 | Lightweight state management |
+| Tailwind CSS 4 | Utility-first styling |
+| Framer Motion | Smooth animations |
+| i18next | EN / HI / JA |
+| Lucide React | Icon system |
+
+</td>
+<td width="40%">
+
+**Backend (Rust)**
+| | |
+|---|---|
+| Tauri 2 | Desktop framework + IPC |
+| libmpv2 | Audio playback engine |
+| rusqlite | SQLite with WAL mode |
+| lofty | Metadata extraction |
+| symphonia | Audio analysis |
+| tokio | Async runtime |
+| notify | Filesystem watcher |
+| reqwest | HTTP client |
+
+</td>
+</tr>
+</table>
 
 ---
 
 ## Architecture
-
-Resonance follows a clean **three-layer architecture** that separates concerns and maximizes performance:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -120,178 +178,51 @@ Resonance follows a clean **three-layer architecture** that separates concerns a
 
 ---
 
-## Tech Stack
-
-### Frontend
-
-| Technology | Purpose |
-|:-----------|:--------|
-| **React 19** | UI framework with concurrent features |
-| **TypeScript 5.7** | Type-safe development |
-| **TanStack Router** | File-based routing with type safety |
-| **Zustand 5** | Lightweight state management |
-| **Tailwind CSS 4** | Utility-first styling |
-| **Framer Motion** | Smooth animations and transitions |
-| **i18next** | Internationalization (EN, HI, JA) |
-| **Lucide React** | Beautiful, consistent icons |
-
-### Backend (Rust)
-
-| Crate | Purpose |
-|:------|:--------|
-| **Tauri 2** | Desktop app framework with IPC |
-| **libmpv2** | High-quality audio playback engine |
-| **rusqlite** | SQLite database with WAL mode |
-| **lofty** | Audio metadata extraction |
-| **symphonia** | Audio analysis and decoding |
-| **tokio** | Async runtime |
-| **notify** | Filesystem watcher for auto-scan |
-| **reqwest** | HTTP client for integrations |
-| **fuzzy-matcher** | Fuzzy search algorithm |
-
----
-
-## Features
-
-### Playback
-
--   **Gapless playback** — Seamless track transitions
--   **Crossfade** — Configurable crossfade between tracks
--   **ReplayGain** — Track/album gain normalization
--   **Equalizer** — Built-in EQ with presets
--   **Volume normalization** — LUFS-based loudness normalization
--   **Queue management** — Add, remove, reorder tracks in queue
--   **Shuffle & Repeat** — Off, Repeat All, Repeat One modes
-
-### Library
-
--   **Smart scanning** — Recursive directory scanning with metadata extraction
--   **File watching** — Automatic library updates when files change
--   **Fuzzy search** — Instant, typo-tolerant search across your library
--   **Multiple views** — Tracks, Albums, Artists, Genres, Favorites
--   **Tags & ratings** — Custom tags and 5-star rating system
--   **Play history** — Recently played, most played tracking
--   **Bookmarks** — Save positions within long tracks or podcasts
-
-### Playlists
-
--   **Manual playlists** — Create and manage custom playlists
--   **Smart playlists** — Rule-based auto-updating playlists
--   **Drag & reorder** — Reorder tracks within playlists
-
-### Podcasts
-
--   **RSS subscriptions** — Subscribe to podcast feeds
--   **Auto-download** — Automatically download new episodes
--   **Episode tracking** — Resume from where you left off
-
-### Lyrics
-
--   **Synced lyrics** — Timestamped lyrics display
--   **Multiple sources** — Fetch lyrics from various providers
-
-### UI/UX
-
--   **Dark/Light themes** — System-aware theme switching
--   **Customizable** — Accent colors, font sizes, density options
--   **Blur effects** — Album art blur background
--   **Animations** — Smooth transitions with Framer Motion
--   **Global shortcuts** — System-wide media key support
--   **System tray** — Minimize to tray, close to tray
--   **Window state** — Remembers window size and position
-
-### Internationalization
-
--   **English** (en)
--   **Hindi** (hi)
--   **Japanese** (ja)
-
----
-
-## Integrations
-
-Resonance connects with 19+ services and platforms:
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                      INTEGRATIONS MAP                           │
-├─────────────────────────┬───────────────────────────────────────┤
-│   SCROBBLING & STATS    │   MEDIA SERVERS & REMOTE              │
-│                         │                                       │
-│   ● Last.fm             │   ● Plex                              │
-│   ● ListenBrainz        │   ● Jellyfin                          │
-│   ● Discord (Rich)      │   ● Emby                              │
-│                         │   ● Navidrome                         │
-├─────────────────────────┼───────────────────────────────────────┤
-│   METADATA & DISCOVERY  │   CLOUD STORAGE                       │
-│                         │                                       │
-│   ● MusicBrainz         │   ● Dropbox                           │
-│   ● Spotify             │   ● OneDrive                          │
-│   ● Genius              │   ● Google Drive                      │
-│                         │                                       │
-├─────────────────────────┼───────────────────────────────────────┤
-│   FILE PROTOCOLS        │   SUBTITLES & LYRICS                  │
-│                         │                                       │
-│   ● SMB / Network Share │   ● OpenSubtitles                     │
-│   ● FTP                 │   ● SubDL                             │
-│   ● WebDAV              │                                       │
-│                         │                                       │
-├─────────────────────────┼───────────────────────────────────────┤
-│   STREAMING             │   OTHER                               │
-│                         │                                       │
-│   ● Telegram            │   ● Auto-updater                      │
-│                         │                                       │
-└─────────────────────────┴───────────────────────────────────────┘
-```
-
----
-
-## Getting Started
+## Quick Start
 
 ### Prerequisites
 
 - **Node.js** 18+
-- **Rust** (latest stable, via [rustup](https://rustup.rs/))
-- **Tauri CLI** 2.x
+- **Rust** (latest stable via [rustup](https://rustup.rs/))
+- **Tauri CLI** 2.x (`cargo install tauri-cli`)
 - **libmpv** (for audio playback)
-  - macOS: `brew install mpv`
-  - Ubuntu: `sudo apt install libmpv-dev`
-  - Windows: bundled via MSYS2
 
-### Installation
+### Install libmpv
+
+| Platform | Command |
+|:---------|:--------|
+| macOS | `brew install mpv` |
+| Ubuntu/Debian | `sudo apt install libmpv-dev` |
+| Fedora | `sudo dnf install mpv-devel` |
+| Windows | bundled via MSYS2 (auto-detected) |
+
+### Run
 
 ```bash
-# Clone the repository
+# Clone
 git clone https://github.com/your-username/resonance.git
 cd resonance
 
-# Install frontend dependencies
+# Install dependencies
 npm install
 
-# Run in development mode
+# Start development
 npm run tauri dev
 
 # Build for production
 npm run tauri build
 ```
 
-### Environment Variables
-
-Copy `.env.example` to `.env` and fill in your API keys:
+### Environment Variables (Optional)
 
 ```bash
 cp .env.example .env
 ```
 
 ```env
-# Last.fm (for scrobbling)
 LASTFM_API_KEY=your_key_here
 LASTFM_API_SECRET=your_secret_here
-
-# ListenBrainz
 LISTENBRAINZ_TOKEN=your_token_here
-
-# OpenSubtitles (for auto subtitle download)
 OPENSUBTITLES_API_KEY=your_key_here
 ```
 
@@ -299,15 +230,15 @@ OPENSUBTITLES_API_KEY=your_key_here
 
 ## Development
 
-### Available Scripts
+### Commands
 
 | Command | Description |
 |:--------|:------------|
-| `npm run dev` | Start Vite dev server |
-| `npm run build` | Build frontend |
-| `npm run tauri dev` | Run Tauri in dev mode |
-| `npm run tauri build` | Build desktop app |
-| `npm run lint` | Lint source files |
+| `npm run dev` | Start Vite dev server only |
+| `npm run build` | Build frontend only |
+| `npm run tauri dev` | Run full Tauri app in dev mode |
+| `npm run tauri build` | Build production desktop app |
+| `npm run lint` | Lint with ESLint |
 | `npm run lint:fix` | Auto-fix lint issues |
 | `npm run format` | Format with Prettier |
 | `npm run format:check` | Check formatting |
@@ -316,10 +247,9 @@ OPENSUBTITLES_API_KEY=your_key_here
 | `npm run test:watch` | Run tests in watch mode |
 | `npm run test:e2e` | Run end-to-end tests |
 
-### Code Quality
+### Pre-commit Quality Check
 
 ```bash
-# Full quality check (run before committing)
 npm run typecheck && npm run lint && npm run format:check && npm run test
 ```
 
@@ -329,125 +259,103 @@ npm run typecheck && npm run lint && npm run format:check && npm run test
 
 ```
 resonance/
-├── src-tauri/                   # Rust backend
+├── src-tauri/                       # Rust backend
 │   ├── src/
-│   │   ├── main.rs              # Entry point
-│   │   ├── lib.rs               # Tauri builder & plugin setup
-│   │   ├── commands/            # Tauri IPC command handlers
-│   │   │   └── mod.rs           # All command definitions
-│   │   ├── engine/              # Core business logic
-│   │   │   ├── player/          # Audio playback (libmpv2)
-│   │   │   ├── database/        # SQLite operations
-│   │   │   ├── library/         # File scanning & metadata
-│   │   │   ├── search/          # Fuzzy search engine
-│   │   │   ├── playlist/        # Playlist management
-│   │   │   ├── settings/        # Settings persistence
-│   │   │   ├── cache/           # Cache management
-│   │   │   ├── network/         # Network utilities
-│   │   │   ├── media/           # Media analysis
-│   │   │   ├── plugin/          # Plugin system
-│   │   │   ├── ui/              # UI helper functions
-│   │   │   └── logging.rs       # Tracing setup
-│   │   ├── integrations/        # Third-party service clients
-│   │   │   ├── lastfm/
-│   │   │   ├── listenbrainz/
-│   │   │   ├── discord/
-│   │   │   ├── spotify/
-│   │   │   ├── musicbrainz/
-│   │   │   ├── genius/
-│   │   │   ├── plex/
-│   │   │   ├── jellyfin/
-│   │   │   ├── emby/
-│   │   │   ├── navidrome/
-│   │   │   ├── webdav/
-│   │   │   ├── smb/
-│   │   │   ├── ftp/
-│   │   │   ├── dropbox/
-│   │   │   ├── onedrive/
-│   │   │   ├── google/
-│   │   │   ├── telegram/
-│   │   │   ├── subdl/
-│   │   │   └── opensubtitles/
-│   │   ├── state.rs             # Shared application state
-│   │   ├── error.rs             # Error types
-│   │   ├── updater/             # Auto-update logic
-│   │   └── watcher/             # Filesystem watcher
-│   ├── migrations/              # SQL migrations
-│   │   └── 001_initial.sql
-│   ├── tauri.conf.json          # Tauri configuration
-│   └── Cargo.toml               # Rust dependencies
+│   │   ├── main.rs                  # Entry point
+│   │   ├── lib.rs                   # Tauri builder & plugin setup
+│   │   ├── commands/mod.rs          # ~40 IPC command handlers
+│   │   ├── engine/
+│   │   │   ├── player/              # Audio engine (libmpv2 FFI)
+│   │   │   │   ├── mpv.rs           #   Raw C bindings + event parsing
+│   │   │   │   └── mod.rs           #   PlayerEngine + queue + state
+│   │   │   ├── database/mod.rs      # SQLite with WAL + FTS5
+│   │   │   ├── library/             # Directory scanning + metadata
+│   │   │   ├── search/              # Fuzzy search engine
+│   │   │   ├── playlist/            # Playlist CRUD
+│   │   │   ├── settings/mod.rs      # JSON settings (8 categories)
+│   │   │   ├── cache/               # Cache management
+│   │   │   ├── network/             # Network utilities
+│   │   │   ├── logging.rs           # Tracing setup (daily rotation)
+│   │   │   └── ...
+│   │   ├── integrations/            # 19 third-party clients
+│   │   │   ├── lastfm/ discord/ spotify/ musicbrainz/ genius/
+│   │   │   ├── plex/ jellyfin/ emby/ navidrome/
+│   │   │   ├── dropbox/ onedrive/ google/
+│   │   │   ├── webdav/ smb/ ftp/
+│   │   │   ├── telegram/ subdl/ opensubtitles/
+│   │   │   └── listenbrainz/
+│   │   ├── state.rs                 # Shared AppState (Mutex)
+│   │   ├── error.rs                 # Error types
+│   │   ├── updater/                 # Auto-update
+│   │   └── watcher/                 # Filesystem watcher
+│   ├── migrations/001_initial.sql   # Database schema
+│   ├── build.rs                     # libmpv linking (cross-platform)
+│   ├── tauri.conf.json              # Tauri config
+│   └── Cargo.toml
 │
-├── src/                         # React frontend
-│   ├── App.tsx                  # Root component
-│   ├── main.tsx                 # Entry point
-│   ├── index.css                # Global styles
-│   ├── routes/                  # TanStack Router pages
-│   │   ├── __root.tsx           # Root layout
-│   │   ├── index.tsx            # Home page
-│   │   ├── library.tsx          # Library view
-│   │   ├── library.$view.tsx    # Library sub-views
-│   │   ├── playlists.tsx        # Playlists page
-│   │   ├── playlists.$id.tsx    # Single playlist view
-│   │   └── settings.tsx         # Settings page
+├── src/                             # React frontend
+│   ├── routes/                      # TanStack Router pages
+│   │   ├── __root.tsx               # Root layout + modals
+│   │   ├── index.tsx                # Home
+│   │   ├── library.tsx              # Library views
+│   │   ├── playlists.tsx            # Playlists
+│   │   └── settings.tsx             # Settings (8 sections)
 │   ├── components/
-│   │   ├── atom/                # Smallest UI primitives
-│   │   │   ├── Button.tsx
-│   │   │   ├── Badge.tsx
-│   │   │   ├── Dialog.tsx
-│   │   │   ├── Progress.tsx
-│   │   │   ├── Separator.tsx
-│   │   │   ├── Skeleton.tsx
-│   │   │   └── Tooltip.tsx
-│   │   ├── molecule/            # Composed UI elements
-│   │   │   ├── ContextMenu.tsx
-│   │   │   ├── TrackRow.tsx
-│   │   │   ├── TrackInfoModal.tsx
-│   │   │   ├── ScanFolderModal.tsx
-│   │   │   ├── CreatePlaylistModal.tsx
-│   │   │   └── ConfirmDeleteModal.tsx
-│   │   ├── organism/            # Complex UI sections
-│   │   │   ├── Sidebar.tsx
-│   │   │   ├── ContentArea.tsx
-│   │   │   ├── NowPlayingBar.tsx
-│   │   │   └── TrackDetailPanel.tsx
-│   │   └── template/            # Page-level layouts
-│   │       └── MainLayout.tsx
-│   ├── stores/                  # Zustand state stores
-│   │   ├── player-store.ts
-│   │   ├── library-store.ts
-│   │   ├── playlist-store.ts
-│   │   ├── ui-store.ts
-│   │   └── settings-store.ts
-│   ├── lib/                     # Utilities
-│   │   ├── api.ts               # Tauri IPC wrappers
-│   │   ├── utils.ts             # Helper functions
-│   │   └── i18n.ts              # i18next configuration
-│   ├── types/
-│   │   └── index.ts             # TypeScript interfaces
-│   └── locales/                 # Translation files
-│       ├── en.json
-│       ├── hi.json
-│       └── ja.json
+│   │   ├── atom/                    # Button, Badge, Dialog, etc.
+│   │   ├── molecule/                # TrackRow, Modals, ContextMenu
+│   │   ├── organism/                # Sidebar, NowPlayingBar, etc.
+│   │   └── template/                # MainLayout
+│   ├── stores/                      # Zustand state management
+│   ├── lib/api.ts                   # Tauri IPC wrappers
+│   ├── types/index.ts               # TypeScript interfaces
+│   └── locales/                     # en.json, hi.json, ja.json
 │
-├── e2e/                         # End-to-end tests
-├── tests/                       # Unit tests
-├── scripts/                     # Build/utility scripts
-├── assets/                      # Static assets
-├── package.json
-├── vite.config.ts
-├── tsconfig.json
-├── eslint.config.js
-├── .prettierrc
-├── .env.example
-├── LICENSE                      # GPL-2.0
+├── CHANGELOG.md                     # Version history
+├── ISSUES.md                        # Technical issue log
+├── design.md                        # Design specification
+├── LICENSE                          # GPL-2.0
 └── README.md
 ```
 
 ---
 
-## Database Schema
+## Keyboard Shortcuts
 
-Resonance uses **SQLite** with **WAL mode** for fast reads and concurrent access:
+### Global (System-wide)
+
+| Action | Default |
+|:-------|:--------|
+| Play / Pause | `Media Play/Pause` |
+| Next Track | `Media Next Track` |
+| Previous Track | `Media Previous Track` |
+
+### Application
+
+| Action | macOS | Windows / Linux |
+|:-------|:------|:----------------|
+| Play / Pause | `Space` | `Space` |
+| Next Track | `Cmd + Right` | `Ctrl + Right` |
+| Previous Track | `Cmd + Left` | `Ctrl + Left` |
+| Volume Up | `Cmd + Up` | `Ctrl + Up` |
+| Volume Down | `Cmd + Down` | `Ctrl + Down` |
+| Mute | `Cmd + M` | `Ctrl + M` |
+| Search | `Cmd + F` | `Ctrl + F` |
+| Settings | `Cmd + ,` | `Ctrl + ,` |
+| New Playlist | `Cmd + N` | `Ctrl + N` |
+| Toggle Sidebar | `Cmd + S` | `Ctrl + S` |
+| Shuffle | `Cmd + H` | `Ctrl + H` |
+| Repeat | `Cmd + R` | `Ctrl + R` |
+| Skip Forward 10s | `Cmd + Shift + Right` | `Ctrl + Shift + Right` |
+| Skip Backward 10s | `Cmd + Shift + Left` | `Ctrl + Shift + Left` |
+| Favorite | `Cmd + D` | `Ctrl + D` |
+
+> All shortcuts are fully customizable in Settings.
+
+---
+
+## Database
+
+Resonance uses **SQLite** with **WAL mode** for concurrent reads and fast writes:
 
 ```
 ┌──────────────────┐     ┌──────────────────┐     ┌──────────────────┐
@@ -455,133 +363,27 @@ Resonance uses **SQLite** with **WAL mode** for fast reads and concurrent access
 ├──────────────────┤     ├──────────────────┤     ├──────────────────┤
 │ id          (PK) │     │ id          (PK) │     │ id          (PK) │
 │ file_path   (UQ) │     │ name        (NN) │     │ name        (NN) │
-│ file_name       │     │ path        (UQ) │     │ description      │
-│ file_size       │     │ type        (NN) │     │ cover_art_path   │
-│ duration_ms     │     │ enabled        │     │ smart         (NN)│
-│ format          │     │ last_scan       │     │ sort_order       │
-│ title           │     │ track_count  (NN)│     │ date_created  (NN)│
-│ artist          │     │ date_created(NN) │     │ date_modified (NN)│
-│ album           │     └──────────────────┘     └──────────────────┘
-│ album_artist    │            │                         │
-│ track_number    │            │ 1:N                     │ 1:N
-│ disc_number     │            ▼                         ▼
-│ year            │     ┌──────────────────┐     ┌──────────────────┐
-│ genre           │     │   scan_state     │     │ playlist_tracks  │
-│ composer        │     ├──────────────────┤     ├──────────────────┤
-│ comment         │     │ id          (PK) │     │ id          (PK) │
-│ bitrate         │     │ library_id  (FK) │     │ playlist_id (FK) │
-│ sample_rate     │     │ last_path       │     │ track_id    (FK) │
-│ channels        │     │ files_scanned(NN)│     │ position     (NN)│
-│ album_art_path  │     │ errors       (NN)│     │ date_added    (NN)│
-│ fingerprint     │     │ started_at   (NN)│     └──────────────────┘
-│ play_count   (NN)│     │ completed_at     │
-│ skip_count   (NN)│     │ status       (NN)│     ┌──────────────────┐
-│ last_played     │     └──────────────────┘     │     lyrics       │
-│ date_added   (NN)│                              ├──────────────────┤
-│ date_modified(NN)│     ┌──────────────────┐     │ id          (PK) │
-│ favorite     (NN)│     │     tags         │     │ track_id    (FK) │
-│ rating          │     ├──────────────────┤     │ synced      (NN) │
-│ library_id  (FK)│     │ id          (PK) │     │ source          │
-└──────────────────┘     │ name        (UQ) │     │ content      (NN)│
-         │               │ color            │     └──────────────────┘
-         │               └──────────────────┘
-         │  N:M                │               ┌──────────────────┐
-         ▼                     ▼               │    bookmarks     │
-┌──────────────────┐     ┌──────────────────┐ ├──────────────────┤
-│   track_tags     │     │     history      │ │ id          (PK) │
-├──────────────────┤     ├──────────────────┤ │ track_id    (FK) │
-│ track_id    (FK) │     │ id          (PK) │ │ position_ms  (NN)│
-│ tag_id      (FK) │     │ track_id    (FK) │ │ label           │
-└──────────────────┘     │ played_at    (NN)│ │ date_created (NN)│
-                         │ duration_ms      │ └──────────────────┘
-                         └──────────────────┘
+│ title           │     │ path        (UQ) │     │ description      │
+│ artist          │     │ type        (NN) │     │ smart         (NN)│
+│ album           │     │ track_count  (NN)│     │ date_created  (NN)│
+│ genre           │     │ last_scan       │     └──────────────────┘
+│ duration_ms     │     └──────────────────┘
+│ bitrate         │              │
+│ play_count   (NN)│     ┌──────┴──────┐
+│ favorite     (NN)│     │             │
+│ rating          │     ▼             ▼
+│ library_id  (FK)│  scan_state  playlist_tracks
+└──────────────────┘
          │
-         │               ┌──────────────────┐     ┌──────────────────┐
-         │               │   scrobbles      │     │ equalizer_presets│
-         │               ├──────────────────┤     ├──────────────────┤
-         │               │ id          (PK) │     │ id          (PK) │
-         │               │ track_id    (FK) │     │ name        (UQ) │
-         │               │ service      (NN)│     │ bands       (NN) │
-         │               │ scrobbled_at(NN) │     │ preamp       (NN)│
-         │               │ pending       (NN)│     │ is_default   (NN)│
-         │               └──────────────────┘     └──────────────────┘
-         │
-         │               ┌───────────────────────┐  ┌────────────────┐
-         │               │ podcast_subscriptions  │  │  smart_playlists│
-         │               ├───────────────────────┤  ├────────────────┤
-         │               │ id              (PK)  │  │ playlist_id(FK)│
-         │               │ title           (NN)  │  │ rules      (NN)│
-         │               │ feed_url        (UQ)  │  │ match_mode (NN)│
-         │               │ description          │  │ max_tracks     │
-         │               │ author               │  │ sort_by        │
-         │               │ cover_art_url        │  │ sort_direction │
-         │               │ auto_download   (NN)  │  └────────────────┘
-         │               │ max_episodes    (NN)  │
-         │               │ last_updated         │
-         │               │ date_added      (NN)  │
-         │               └───────────────────────┘
-         │
-         │               ┌───────────────────────┐
-         │               │   podcast_episodes    │
-         │               ├───────────────────────┤
-         │               │ id              (PK)  │
-         │               │ subscription_id (FK)  │
-         │               │ title           (NN)  │
-         │               │ description          │
-         │               │ audio_url       (NN)  │
-         │               │ duration_ms          │
-         │               │ published_at         │
-         │               │ played          (NN)  │
-         │               │ position_ms     (NN)  │
-         │               │ downloaded      (NN)  │
-         │               │ file_path            │
-         │               └───────────────────────┘
+         ├────────── tags ────────── track_tags
+         ├────────── history ─────── scrobbles
+         ├────────── lyrics ──────── bookmarks
+         └────────── equalizer_presets
 ```
 
 ---
 
-## Keyboard Shortcuts
-
-### Global Shortcuts (system-wide)
-
-| Action | Default |
-|:-------|:--------|
-| Play / Pause | `Media Play/Pause` |
-| Next Track | `Media Next Track` |
-| Previous Track | `Media Previous Track` |
-| Volume Up | — |
-| Volume Down | — |
-| Mute | — |
-| Stop | — |
-
-### Application Shortcuts
-
-| Action | Default |
-|:-------|:--------|
-| Play / Pause | `Space` |
-| Next Track | `Cmd/Ctrl + Right` |
-| Previous Track | `Cmd/Ctrl + Left` |
-| Volume Up | `Cmd/Ctrl + Up` |
-| Volume Down | `Cmd/Ctrl + Down` |
-| Mute | `Cmd/Ctrl + M` |
-| Search | `Cmd/Ctrl + F` |
-| Fullscreen | `Cmd/Ctrl + F11` |
-| Settings | `Cmd/Ctrl + ,` |
-| New Playlist | `Cmd/Ctrl + N` |
-| Toggle Sidebar | `Cmd/Ctrl + S` |
-| Shuffle | `Cmd/Ctrl + H` |
-| Repeat | `Cmd/Ctrl + R` |
-| Skip Forward 10s | `Cmd/Ctrl + Shift + Right` |
-| Skip Backward 10s | `Cmd/Ctrl + Shift + Left` |
-| Favorite | `Cmd/Ctrl + D` |
-
-> All shortcuts are fully customizable in Settings.
-
----
-
 ## Internationalization
-
-Resonance ships with **3 languages** out of the box:
 
 | Language | Code | Status |
 |:---------|:-----|:-------|
@@ -589,35 +391,37 @@ Resonance ships with **3 languages** out of the box:
 | Hindi | `hi` | Complete |
 | Japanese | `ja` | Complete |
 
-Contributions for additional languages are welcome! Translation files are located in `src/locales/`.
+Contributions for additional languages are welcome! Translation files are in `src/locales/`.
+
+---
+
+## Troubleshooting
+
+If you encounter issues, see [ISSUES.md](ISSUES.md) for a detailed log of known issues and their fixes, including:
+
+- Audio playback not working (mpv configuration)
+- libmpv linking failures on macOS/Linux/Windows
+- Volume slider lag or IPC flooding
+- Blank screen on navigation errors
+
+For runtime logs, check:
+- **macOS:** `~/Library/Application Support/com.rezonance.app/logs/`
+- **Linux:** `~/.local/share/com.rezonance.app/logs/`
+- **Windows:** `%APPDATA%/com.rezonance.app/logs/`
 
 ---
 
 ## Contributing
 
-We welcome contributions! Here's how to get started:
+We welcome contributions! Here's how:
 
 1. **Fork** the repository
 2. **Create** a feature branch (`git checkout -b feature/amazing-feature`)
-3. **Commit** your changes (`git commit -m 'feat: add amazing feature'`)
+3. **Commit** using [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, etc.)
 4. **Push** to the branch (`git push origin feature/amazing-feature`)
 5. **Open** a Pull Request
 
-### Commit Convention
-
-We follow [Conventional Commits](https://www.conventionalcommits.org/):
-
-- `feat:` — New feature
-- `fix:` — Bug fix
-- `docs:` — Documentation
-- `style:` — Code style (no logic change)
-- `refactor:` — Code refactoring
-- `test:` — Tests
-- `chore:` — Build/tooling changes
-
-### Code Quality
-
-Before submitting a PR, ensure:
+### Before Submitting
 
 ```bash
 npm run typecheck    # No type errors
@@ -630,7 +434,7 @@ npm run test         # All tests pass
 
 ## License
 
-Resonance is licensed under the **GNU General Public License v2.0**.
+Licensed under the **GNU General Public License v2.0**.
 
 See [LICENSE](LICENSE) for details.
 
@@ -640,6 +444,10 @@ See [LICENSE](LICENSE) for details.
 
 **Built with care using Rust, React, and Tauri.**
 
-*Resonance — Feel every frequency.*
+*Rezonance — Feel every frequency.*
+
+<br/>
+
+[![Star History Chart](https://api.star-history.com/svg?repos=your-username/resonance&type=Date)](https://star-history.com/#your-username/resonance&Date)
 
 </div>

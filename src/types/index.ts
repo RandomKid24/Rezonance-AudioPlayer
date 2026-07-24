@@ -195,7 +195,6 @@ export interface PrivacySettings {
   lastfm_scrobble: boolean;
   lastfm_session_id: string | null;
   listenbrainz_token: string | null;
-  discord_presence: boolean;
   google_analytics: boolean;
   crash_reporting: boolean;
   usage_statistics: boolean;

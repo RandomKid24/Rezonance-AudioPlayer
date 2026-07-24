@@ -28,9 +28,51 @@ interface ChangelogRelease {
 
 const changelogData: ChangelogRelease[] = [
   {
+    version: "v0.2.0",
+    date: "July 25, 2026",
+    badge: "Latest Release",
+    sections: [
+      {
+        title: "Critical: Audio Playback Fixed",
+        icon: Volume2,
+        items: [
+          "Fixed mpv audio output never initializing — volume/volume-max were set as pre-init options instead of post-init properties.",
+          "Added explicit ao=coreaudio on macOS and ao=auto on other platforms.",
+          "play_track now waits up to 500ms for audio output to open before setting volume.",
+          "set_volume now uses mpv_set_property_string instead of mpv_command.",
+        ],
+      },
+      {
+        title: "mpv Configuration & Safety",
+        icon: ShieldCheck,
+        items: [
+          "Added config=no to prevent user mpv.conf from overriding app settings.",
+          "Added mpv internal log capture via MpvEvent::LogMessage for diagnostics.",
+          "Added null-pointer guards in event parsing to prevent segfaults.",
+        ],
+      },
+      {
+        title: "Settings & Startup",
+        icon: Zap,
+        items: [
+          "apply_settings now applies saved volume and mute state on app startup.",
+          "Diagnostic output now distinguishes between volume unavailable and volume zero.",
+        ],
+      },
+      {
+        title: "Documentation & Polish",
+        icon: Sparkles,
+        items: [
+          "Created CHANGELOG.md with full version history.",
+          "Created ISSUES.md documenting all 12 technical issues and fixes.",
+          "Enhanced README.md with Why Rezonance, Highlights, Troubleshooting, and cross-platform shortcuts.",
+        ],
+      },
+    ],
+  },
+  {
     version: "v0.1.0",
     date: "July 24, 2026",
-    badge: "Latest Release",
     sections: [
       {
         title: "Audio Engine & Volume Control",
@@ -46,7 +88,7 @@ const changelogData: ChangelogRelease[] = [
         title: "Folder Browsing & Library",
         icon: FolderOpen,
         items: [
-          "Native macOS folder picker powered by @tauri-apps/plugin-dialog.",
+          "Native folder picker powered by @tauri-apps/plugin-dialog.",
           "Recursive audio scanning supporting MP3, WAV, FLAC, OGG, and OPUS formats.",
         ],
       },
@@ -80,7 +122,7 @@ const changelogData: ChangelogRelease[] = [
         icon: Cpu,
         items: [
           "Low-latency Rust audio engine binding over libmpv2 C FFI.",
-          "Hardware-accelerated CoreAudio playback routing on macOS.",
+          "Hardware-accelerated native audio playback routing.",
           "Asynchronous position polling and mpv event dispatch threads.",
         ],
       },
@@ -184,7 +226,7 @@ export function ChangelogModal() {
       <div className="mt-6 flex items-center justify-between border-t border-white/[0.06] pt-4">
         <div className="flex items-center gap-1.5 text-xs text-zinc-500">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          <span>Rezonance v0.1.0 is up to date</span>
+          <span>Rezonance v0.2.0 is up to date</span>
         </div>
         <Button size="sm" onClick={closeModal}>
           Close

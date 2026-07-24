@@ -22,15 +22,19 @@ impl MpvHandle {
                 ));
             }
 
-            // Non-critical options — warn on failure but don't abort
+            // Prevent user mpv.conf from overriding our settings
+            Self::set_option(ctx, "config", "no");
             Self::set_option(ctx, "video", "no");
             Self::set_option(ctx, "keep-open", "no");
-            Self::set_option(ctx, "ao", "coreaudio,auto");
-            Self::set_option(ctx, "audio-channels", "stereo");
-            Self::set_option(ctx, "volume", "100");
-            Self::set_option(ctx, "volume-max", "150");
             Self::set_option(ctx, "force-window", "no");
             Self::set_option(ctx, "msg-level", "all=v");
+
+            // Audio output must be set before mpv_initialize.
+            #[cfg(target_os = "macos")]
+            Self::set_option(ctx, "ao", "coreaudio");
+            #[cfg(not(target_os = "macos"))]
+            Self::set_option(ctx, "ao", "auto");
+            Self::set_option(ctx, "audio-channels", "stereo");
 
             let init_result = mpv_initialize(ctx);
             if init_result != 0 {
@@ -41,6 +45,12 @@ impl MpvHandle {
                 )));
             }
 
+            // volume / volume-max are PROPERTIES in mpv ≥ 0.35 — set after init.
+            Self::set_prop_string(ctx, "volume-max", "150");
+
+            // Capture mpv's internal log messages so we can diagnose AO failures
+            mpv_request_log_messages(ctx, b"v\0".as_ptr().cast());
+
             // Observe properties so we get events when they change
             mpv_observe_property(ctx, 1, b"time-pos\0".as_ptr().cast(), MPV_FORMAT_DOUBLE);
             mpv_observe_property(ctx, 2, b"duration\0".as_ptr().cast(), MPV_FORMAT_DOUBLE);
@@ -50,7 +60,7 @@ impl MpvHandle {
             mpv_observe_property(ctx, 6, b"core-idle\0".as_ptr().cast(), MPV_FORMAT_FLAG);
             mpv_observe_property(ctx, 7, b"eof-reached\0".as_ptr().cast(), MPV_FORMAT_FLAG);
 
-            tracing::info!("mpv initialized: ao=coreaudio,video=no,volume=100");
+            tracing::info!("mpv initialized successfully");
 
             Ok(Self { ctx })
         }
@@ -235,14 +245,41 @@ impl MpvHandle {
                         _ => None,
                     }
                 }
+                8 => {
+                    if evt.data.is_null() {
+                        return None;
+                    }
+                    let msg = &*(evt.data as *const RawLogMessage);
+                    let prefix = if msg.prefix.is_null() {
+                        String::new()
+                    } else {
+                        CStr::from_ptr(msg.prefix).to_string_lossy().to_string()
+                    };
+                    let text = if msg.text.is_null() {
+                        String::new()
+                    } else {
+                        CStr::from_ptr(msg.text).to_string_lossy().to_string()
+                    };
+                    Some(MpvEvent::LogMessage {
+                        level: msg.level,
+                        prefix,
+                        text,
+                    })
+                }
                 _ => None,
             }
         }
     }
 
     pub fn get_diagnostic(&self) -> MpvDiagnostic {
+        let vol = self.get_property_number("volume");
+        let vol_is_err = vol.is_err();
+        let vol_val = vol.unwrap_or(-1.0);
+        if vol_is_err {
+            tracing::debug!("mpv diagnostic: volume property unavailable");
+        }
         MpvDiagnostic {
-            volume: self.get_property_number("volume").unwrap_or(-1.0),
+            volume: vol_val,
             mute: self.get_property_bool("mute").unwrap_or(false),
             pause: self.get_property_bool("pause").unwrap_or(false),
             core_idle: self.get_property_bool("core-idle").unwrap_or(true),
@@ -300,6 +337,31 @@ impl MpvHandle {
         tracing::info!("mpv option: {} = {}", name, value);
         Ok(())
     }
+
+    fn set_prop_string(ctx: *mut c_void, name: &str, value: &str) {
+        let c_name = match std::ffi::CString::new(name) {
+            Ok(c) => c,
+            Err(e) => {
+                tracing::warn!("mpv prop name invalid: {}", e);
+                return;
+            }
+        };
+        let c_value = match std::ffi::CString::new(value) {
+            Ok(c) => c,
+            Err(e) => {
+                tracing::warn!("mpv prop value invalid: {}", e);
+                return;
+            }
+        };
+        unsafe {
+            let err = mpv_set_property_string(ctx, c_name.as_ptr(), c_value.as_ptr());
+            if err != 0 {
+                tracing::warn!("mpv set_property({}={}) failed: {}", name, value, err);
+            } else {
+                tracing::info!("mpv property: {} = {}", name, value);
+            }
+        }
+    }
 }
 
 impl Drop for MpvHandle {
@@ -327,6 +389,7 @@ pub enum MpvEvent {
     StartFile,
     EndFile { reason: i32 },
     PropertyChanged { name: String, value: PropValue },
+    LogMessage { level: i32, prefix: String, text: String },
 }
 
 pub enum PropValue {
@@ -354,6 +417,13 @@ struct RawPropertyData {
     name: *const i8,
     format: i32,
     data: *mut c_void,
+}
+
+#[repr(C)]
+struct RawLogMessage {
+    level: i32,
+    prefix: *const i8,
+    text: *const i8,
 }
 
 const MPV_FORMAT_DOUBLE: i32 = 4;
@@ -386,6 +456,6 @@ extern "C" {
         name: *const i8,
         format: i32,
     );
-    fn mpv_wait_event(ctx: *mut c_void, timeout: f64) -> *const RawMpvEvent;
     fn mpv_request_log_messages(ctx: *mut c_void, min_level: *const i8);
+    fn mpv_wait_event(ctx: *mut c_void, timeout: f64) -> *const RawMpvEvent;
 }

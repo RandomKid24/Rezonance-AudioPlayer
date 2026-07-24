@@ -231,7 +231,7 @@ export function Sidebar() {
           <Sparkles className="h-4 w-4 text-indigo-400" />
           <span>What's New</span>
           <span className="ml-auto rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-bold text-indigo-400">
-            v0.1.0
+            v0.2.0
           </span>
         </button>
       </div>

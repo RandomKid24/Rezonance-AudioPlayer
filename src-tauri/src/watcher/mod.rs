@@ -14,12 +14,12 @@ pub struct FileWatcher {
 
 impl Default for FileWatcher {
     fn default() -> Self {
-        Self::new()
+        Self::new().expect("Failed to create file watcher")
     }
 }
 
 impl FileWatcher {
-    pub fn new() -> Self {
+    pub fn new() -> crate::error::AppResult<Self> {
         let (tx, rx) = mpsc::channel();
         let watcher = RecommendedWatcher::new(
             tx,
@@ -27,13 +27,13 @@ impl FileWatcher {
                 .with_compare_contents(true)
                 .with_poll_interval(Duration::from_secs(2)),
         )
-        .expect("Failed to create file watcher");
+        .map_err(|e| crate::error::AppError::Io(std::io::Error::other(format!("Failed to create file watcher: {}", e))))?;
 
-        Self {
+        Ok(Self {
             _watcher: watcher,
             rx,
             watched_paths: Vec::new(),
-        }
+        })
     }
 
     pub fn watch(&mut self, path: PathBuf, recursive: bool) -> AppResult<()> {

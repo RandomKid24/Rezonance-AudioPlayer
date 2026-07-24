@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use futures_util::StreamExt;
 
 use crate::error::AppResult;
 
@@ -56,18 +57,18 @@ impl Updater {
             return Ok(None);
         }
 
-        let latest_version = release.tag_name.trim_start_matches('v');
-        if latest_version == self.current_version {
-            return Ok(None);
-        }
-
         let matching_asset = release.assets.iter().find(|a| {
             let name = a.name.to_lowercase();
             (cfg!(target_os = "macos") && name.contains("macos"))
                 || (cfg!(target_os = "windows")
                     && name.contains("windows")
-                    && name.contains(".exe"))
-                || (cfg!(target_os = "linux") && name.contains("linux") && name.contains(".deb"))
+                    && (name.contains(".exe") || name.contains(".msi")))
+                || (cfg!(target_os = "linux")
+                    && name.contains("linux")
+                    && (name.contains(".deb")
+                        || name.contains(".rpm")
+                        || name.contains(".appimage")
+                        || name.contains(".tar.gz")))
         });
 
         let download_url = matching_asset
@@ -85,7 +86,10 @@ impl Updater {
         }))
     }
 
-    pub async fn download_update(&self, url: &str, dest: &std::path::Path) -> AppResult<()> {
+    pub async fn download_update(&self, url: &str, dest: &std::path::Path, expected_sha256: Option<&str>) -> AppResult<()> {
+        use sha2::Digest;
+        use tokio::io::AsyncWriteExt;
+
         let client = reqwest::Client::new();
         let resp = client
             .get(url)
@@ -94,12 +98,27 @@ impl Updater {
             .await
             .map_err(|e| crate::error::AppError::Network(e.to_string()))?;
 
-        let bytes = resp
-            .bytes()
-            .await
-            .map_err(|e| crate::error::AppError::Network(e.to_string()))?;
+        let mut file = tokio::fs::File::create(dest).await
+            .map_err(crate::error::AppError::Io)?;
+        let mut stream = resp.bytes_stream();
+        let mut hasher = sha2::Sha256::new();
 
-        std::fs::write(dest, bytes).map_err(crate::error::AppError::Io)?;
+        while let Some(chunk) = stream.next().await {
+            let chunk = chunk.map_err(|e| crate::error::AppError::Network(e.to_string()))?;
+            hasher.update(&chunk);
+            file.write_all(&chunk).await.map_err(crate::error::AppError::Io)?;
+        }
+
+        if let Some(expected) = expected_sha256 {
+            let result = format!("{:x}", hasher.finalize());
+            if result != expected {
+                let _ = tokio::fs::remove_file(dest).await;
+                return Err(crate::error::AppError::Player(format!(
+                    "SHA256 mismatch: expected {}, got {}", expected, result
+                )));
+            }
+        }
+
         Ok(())
     }
 }

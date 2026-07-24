@@ -6,7 +6,7 @@ use crate::state::AppState;
 fn get_db_ref(
     state: &AppState,
 ) -> AppResult<std::sync::MutexGuard<'_, crate::state::AppStateInner>> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     if inner.database.is_none() {
         return Err(AppError::Player("Database not initialized".into()));
     }
@@ -205,7 +205,7 @@ pub async fn playlist_get_tracks(
 
 #[tauri::command]
 pub async fn player_play(state: tauri::State<'_, AppState>, track_id: i64) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let db = inner
         .database
         .as_ref()
@@ -233,7 +233,7 @@ pub async fn player_play_tracks(
     );
 
     tracing::info!(">>> Locking state mutex...");
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     tracing::info!(">>> State mutex locked");
 
     let db = inner
@@ -289,7 +289,7 @@ pub async fn player_play_tracks(
 
 #[tauri::command]
 pub async fn player_pause(state: tauri::State<'_, AppState>) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -299,7 +299,7 @@ pub async fn player_pause(state: tauri::State<'_, AppState>) -> AppResult<()> {
 
 #[tauri::command]
 pub async fn player_resume(state: tauri::State<'_, AppState>) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -309,7 +309,7 @@ pub async fn player_resume(state: tauri::State<'_, AppState>) -> AppResult<()> {
 
 #[tauri::command]
 pub async fn player_toggle(state: tauri::State<'_, AppState>) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -319,7 +319,7 @@ pub async fn player_toggle(state: tauri::State<'_, AppState>) -> AppResult<()> {
 
 #[tauri::command]
 pub async fn player_stop(state: tauri::State<'_, AppState>) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -329,7 +329,7 @@ pub async fn player_stop(state: tauri::State<'_, AppState>) -> AppResult<()> {
 
 #[tauri::command]
 pub async fn player_next(state: tauri::State<'_, AppState>) -> AppResult<Option<database::Track>> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -341,7 +341,7 @@ pub async fn player_next(state: tauri::State<'_, AppState>) -> AppResult<Option<
 pub async fn player_previous(
     state: tauri::State<'_, AppState>,
 ) -> AppResult<Option<database::Track>> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -351,7 +351,7 @@ pub async fn player_previous(
 
 #[tauri::command]
 pub async fn player_seek(state: tauri::State<'_, AppState>, position_ms: u64) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -361,7 +361,7 @@ pub async fn player_seek(state: tauri::State<'_, AppState>, position_ms: u64) ->
 
 #[tauri::command]
 pub async fn player_seek_relative(state: tauri::State<'_, AppState>, offset_ms: i64) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -371,7 +371,7 @@ pub async fn player_seek_relative(state: tauri::State<'_, AppState>, offset_ms: 
 
 #[tauri::command]
 pub async fn player_set_volume(state: tauri::State<'_, AppState>, volume: f64) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -381,7 +381,7 @@ pub async fn player_set_volume(state: tauri::State<'_, AppState>, volume: f64) -
 
 #[tauri::command]
 pub async fn player_toggle_mute(state: tauri::State<'_, AppState>) -> AppResult<bool> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -391,7 +391,7 @@ pub async fn player_toggle_mute(state: tauri::State<'_, AppState>) -> AppResult<
 
 #[tauri::command]
 pub async fn player_toggle_shuffle(state: tauri::State<'_, AppState>) -> AppResult<bool> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -401,7 +401,7 @@ pub async fn player_toggle_shuffle(state: tauri::State<'_, AppState>) -> AppResu
 
 #[tauri::command]
 pub async fn player_cycle_repeat(state: tauri::State<'_, AppState>) -> AppResult<String> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -412,7 +412,7 @@ pub async fn player_cycle_repeat(state: tauri::State<'_, AppState>) -> AppResult
 
 #[tauri::command]
 pub async fn player_get_state(state: tauri::State<'_, AppState>) -> AppResult<PlayerStateResponse> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -436,7 +436,7 @@ pub async fn player_add_to_queue(
     state: tauri::State<'_, AppState>,
     track_id: i64,
 ) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let db = inner
         .database
         .as_ref()
@@ -457,7 +457,7 @@ pub async fn player_remove_from_queue(
     state: tauri::State<'_, AppState>,
     index: usize,
 ) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -468,7 +468,7 @@ pub async fn player_remove_from_queue(
 
 #[tauri::command]
 pub async fn player_clear_queue(state: tauri::State<'_, AppState>) -> AppResult<()> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -481,7 +481,7 @@ pub async fn player_clear_queue(state: tauri::State<'_, AppState>) -> AppResult<
 pub async fn player_get_queue(
     state: tauri::State<'_, AppState>,
 ) -> AppResult<Vec<database::Track>> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -495,7 +495,7 @@ pub async fn player_get_queue(
 pub async fn player_get_mpv_diagnostic(
     state: tauri::State<'_, AppState>,
 ) -> AppResult<serde_json::Value> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     let player = inner
         .player
         .as_ref()
@@ -510,7 +510,7 @@ pub async fn player_get_mpv_diagnostic(
 
 #[tauri::command]
 pub async fn settings_get(state: tauri::State<'_, AppState>) -> AppResult<Settings> {
-    let inner = state.inner.lock().unwrap();
+    let inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     Ok(inner.settings.clone())
 }
 
@@ -519,15 +519,38 @@ pub async fn settings_update(
     state: tauri::State<'_, AppState>,
     settings: Settings,
 ) -> AppResult<()> {
-    let mut inner = state.inner.lock().unwrap();
+    let mut inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
+    let old_settings = inner.settings.clone();
     inner.settings = settings;
+    if let Some(ref path) = inner.settings_path {
+        inner.settings.save(path).map_err(|e| {
+            AppError::Player(format!("Failed to save settings: {}", e))
+        })?;
+    }
+    if inner.settings.library.auto_scan != old_settings.library.auto_scan
+        || inner.settings.library.watch_for_changes != old_settings.library.watch_for_changes
+        || inner.settings.library.scan_paths != old_settings.library.scan_paths
+    {
+        tracing::warn!("Scan/watcher settings changed — restart required for changes to take effect");
+    }
+    if let Some(ref player) = inner.player {
+        player.apply_settings(&inner.settings);
+    }
     Ok(())
 }
 
 #[tauri::command]
 pub async fn settings_reset(state: tauri::State<'_, AppState>) -> AppResult<Settings> {
-    let mut inner = state.inner.lock().unwrap();
+    let mut inner = state.inner.lock().unwrap_or_else(|e| e.into_inner());
     inner.settings = Settings::default();
+    if let Some(ref path) = inner.settings_path {
+        inner.settings.save(path).map_err(|e| {
+            AppError::Player(format!("Failed to save settings: {}", e))
+        })?;
+    }
+    if let Some(ref player) = inner.player {
+        player.apply_settings(&inner.settings);
+    }
     Ok(inner.settings.clone())
 }
 

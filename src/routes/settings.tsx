@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
+import i18n from "@/lib/i18n";
 import type { Settings } from "@/types";
 
 function NumberInput({
@@ -133,6 +134,16 @@ function SettingsPage() {
   useEffect(() => {
     loadSettings();
   }, [loadSettings]);
+
+  useEffect(() => {
+    i18n.changeLanguage(settings.general.language);
+  }, [settings.general.language]);
+
+  const setNowPlayingBarStyle = useUIStore((s) => s.setNowPlayingBarStyle);
+
+  useEffect(() => {
+    setNowPlayingBarStyle(settings.ui.now_playing_bar_style as "full" | "compact" | "hidden");
+  }, [settings.ui.now_playing_bar_style, setNowPlayingBarStyle]);
 
   const handleSave = () => {
     updateSettings(settings);
@@ -398,9 +409,6 @@ function SettingsPage() {
             <SettingRow label={t("settings.lastfmScrobble")} description="Scrobble played tracks to Last.fm">
               <Toggle checked={settings.privacy.lastfm_scrobble} onChange={(v) => updatePrivacy("lastfm_scrobble", v)} />
             </SettingRow>
-            <SettingRow label={t("settings.discordPresence")} description="Display playing track on Discord Rich Presence">
-              <Toggle checked={settings.privacy.discord_presence} onChange={(v) => updatePrivacy("discord_presence", v)} />
-            </SettingRow>
             <SettingRow label={t("settings.crashReporting")} description="Send automated anonymous crash diagnostics">
               <Toggle checked={settings.privacy.crash_reporting} onChange={(v) => updatePrivacy("crash_reporting", v)} />
             </SettingRow>
@@ -453,7 +461,7 @@ function SettingsPage() {
           >
             <SettingRow
               label="Rezonance Audio Player"
-              description="Version 0.1.0 • High performance native audio player built with Tauri & MPV"
+              description="Version 0.2.0 • High performance native audio player built with Tauri & MPV"
             >
               <Button
                 variant="secondary"

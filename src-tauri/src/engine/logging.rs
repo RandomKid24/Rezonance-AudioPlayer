@@ -32,9 +32,14 @@ pub fn init_logging(log_dir: &Path) -> LogPaths {
         .max_log_files(30)
         .build(log_dir)
         .unwrap_or_else(|_| {
+            let fallback = std::env::temp_dir().join("resonance_app.log");
+            eprintln!("Warning: Could not create log file in {:?}, falling back to {:?}", log_dir, fallback);
             RollingFileAppender::builder()
-                .build(log_dir.join("app_fallback.log"))
-                .expect("Failed to create fallback log appender")
+                .build(&fallback)
+                .unwrap_or_else(|e| {
+                    eprintln!("Critical: Cannot create log appender even in temp dir: {}", e);
+                    panic!("Failed to create log appender: {}", e);
+                })
         });
 
     fmt::Subscriber::builder()

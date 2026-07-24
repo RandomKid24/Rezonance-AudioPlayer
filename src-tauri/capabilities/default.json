@@ -14,7 +14,6 @@
     "fs:default",
     "fs:scope-home-recursive",
     "shell:default",
-    "shell:allow-execute",
     "global-shortcut:default",
     "global-shortcut:allow-register",
     "global-shortcut:allow-unregister",
