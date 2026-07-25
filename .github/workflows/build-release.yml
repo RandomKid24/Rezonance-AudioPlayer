@@ -78,19 +78,29 @@ jobs:
         if: matrix.os == 'windows-latest'
         shell: powershell
         run: |
-          New-Item -ItemType Directory -Force -Path "C:\libmpv"
-          $url = "https://sourceforge.net/projects/mpv-player-windows/files/libmpv/mpv-dev-x86_64-20240428-git-79e884e.7z/download"
-          try {
-            Invoke-WebRequest -Uri $url -OutFile "C:\mpv-dev.7z" -UserAgent "Mozilla/5.0"
-            7z x "C:\mpv-dev.7z" -oC:\libmpv -y
-          } catch {
-            Write-Host "Downloading fallback libmpv archive..."
-            $fallbackUrl = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/2024-03-31/mpv-dev-x86_64-20240331-git-b788647.7z"
-            Invoke-WebRequest -Uri $fallbackUrl -OutFile "C:\mpv-dev.7z"
-            7z x "C:\mpv-dev.7z" -oC:\libmpv -y
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          New-Item -ItemType Directory -Force -Path "C:\libmpv" | Out-Null
+          $urls = @(
+            "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/2024-03-31/mpv-dev-x86_64-20240331-git-b788647.7z",
+            "https://sourceforge.net/projects/mpv-player-windows/files/libmpv/mpv-dev-x86_64-20240428-git-79e884e.7z/download"
+          )
+          $success = $false
+          foreach ($url in $urls) {
+            Write-Host "Attempting download from $url ..."
+            curl.exe -sSL --retry 3 --retry-connrefused -o "C:\mpv-dev.7z" "$url"
+            if ((Test-Path "C:\mpv-dev.7z") -and (Get-Item "C:\mpv-dev.7z").Length -gt 100000) {
+              $success = $true
+              break
+            }
           }
-          if (Test-Path "C:\libmpv\libmpv.dll.a") { Copy-Item "C:\libmpv\libmpv.dll.a" "C:\libmpv\mpv.lib" -Force }
-          if (Test-Path "C:\libmpv\libmpv.lib") { Copy-Item "C:\libmpv\libmpv.lib" "C:\libmpv\mpv.lib" -Force }
+          if (-not $success) {
+            Write-Error "Failed to download mpv-dev SDK archive."
+            exit 1
+          }
+          7z x "C:\mpv-dev.7z" -oC:\libmpv -y | Out-Null
+          Get-ChildItem -Path "C:\libmpv" -Recurse | Where-Object { $_.Name -like "*.dll.a" -or $_.Name -like "*.lib" } | ForEach-Object {
+            Copy-Item $_.FullName "C:\libmpv\mpv.lib" -Force
+          }
           echo "MPV_DIR=C:\libmpv" >> $env:GITHUB_ENV
           echo "C:\libmpv" >> $env:GITHUB_PATH
 
