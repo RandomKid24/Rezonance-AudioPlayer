@@ -156,12 +156,22 @@ export function MainLayout({ children }: MainLayoutProps) {
       setSidebarWidth(settings.ui.sidebar_width);
     }
     settingsLoaded.current = true;
-  }, [settings, setNowPlayingBarStyle, setSidebarWidth, sidebarWidth]);
+  }, [
+    settings.general.language,
+    settings.ui.now_playing_bar_style,
+    settings.ui.sidebar_width,
+    setNowPlayingBarStyle,
+    setSidebarWidth,
+    sidebarWidth,
+  ]);
 
   useEffect(() => {
     if (!settingsLoaded.current) return;
-    setPartial("ui", { ...settings.ui, show_sidebar: sidebarOpen });
-  }, [sidebarOpen, setPartial, settings.ui]);
+    const currentUiSettings = useSettingsStore.getState().settings.ui;
+    if (currentUiSettings.show_sidebar !== sidebarOpen) {
+      setPartial("ui", { ...currentUiSettings, show_sidebar: sidebarOpen });
+    }
+  }, [sidebarOpen, setPartial]);
 
   return (
     <div
