@@ -48,7 +48,7 @@ pub fn run() {
             let _ = std::fs::create_dir_all(&app_data_dir);
 
             let log_paths = engine::logging::init_logging(&app_data_dir.join("logs"));
-            info!("Resonance v{} starting", env!("CARGO_PKG_VERSION"));
+            info!("Rezonance v{} starting", env!("CARGO_PKG_VERSION"));
             info!("App data dir: {:?}", app_data_dir);
             info!("Log files: {:?}", log_paths);
 
@@ -220,6 +220,7 @@ pub fn run() {
             }
 
             // ── Close to tray / Minimize to tray / macOS Cmd+W ──
+            let _use_tray = settings.general.close_to_tray || settings.general.minimize_to_tray;
             if let Some(main_window) = app.get_webview_window("main") {
                 let window_clone = main_window.clone();
                 main_window.on_window_event(move |event| {
@@ -231,7 +232,7 @@ pub fn run() {
                         }
                         #[cfg(not(target_os = "macos"))]
                         {
-                            if use_tray {
+                            if _use_tray {
                                 api.prevent_close();
                                 let _ = window_clone.hide();
                             }
@@ -440,8 +441,9 @@ pub fn run() {
             commands::update_tray_info,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building Resonance")
+        .expect("error while building Rezonance")
         .run(|app_handle, event| {
+            #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Reopen { has_visible_windows, .. } = event {
                 if !has_visible_windows {
                     use tauri::Manager;
@@ -451,6 +453,10 @@ pub fn run() {
                         let _ = window.set_focus();
                     }
                 }
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                let _ = (app_handle, event);
             }
         });
 }

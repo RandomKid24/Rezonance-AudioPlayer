@@ -1,12 +1,12 @@
 [package]
-name = "resonance"
+name = "rezonance"
 version = "0.3.0"
 edition = "2021"
 license = "GPL-2.0"
 description = "A modern, production-ready desktop media player"
 
 [lib]
-name = "resonance_lib"
+name = "rezonance_lib"
 crate-type = ["lib", "cdylib", "staticlib"]
 
 [build-dependencies]
