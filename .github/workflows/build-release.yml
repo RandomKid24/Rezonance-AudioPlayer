@@ -74,33 +74,40 @@ jobs:
         if: matrix.os == 'macos-latest'
         run: brew install mpv
 
-      - name: Install Windows dependencies (libmpv developer files)
+      - name: Install Windows dependencies (libmpv developer SDK)
         if: matrix.os == 'windows-latest'
         shell: powershell
         run: |
+          $ErrorActionPreference = "Stop"
           [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
           New-Item -ItemType Directory -Force -Path "C:\libmpv" | Out-Null
-          $urls = @(
-            "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/2024-03-31/mpv-dev-x86_64-20240331-git-b788647.7z",
-            "https://sourceforge.net/projects/mpv-player-windows/files/libmpv/mpv-dev-x86_64-20240428-git-79e884e.7z/download"
-          )
-          $success = $false
-          foreach ($url in $urls) {
-            Write-Host "Attempting download from $url ..."
-            curl.exe -sSL --retry 3 --retry-connrefused -o "C:\mpv-dev.7z" "$url"
-            if ((Test-Path "C:\mpv-dev.7z") -and (Get-Item "C:\mpv-dev.7z").Length -gt 100000) {
-              $success = $true
-              break
-            }
-          }
-          if (-not $success) {
-            Write-Error "Failed to download mpv-dev SDK archive."
+
+          Write-Host "Fetching latest mpv-dev release metadata from GitHub API..."
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/shinchiro/mpv-winbuild-cmake/releases/latest"
+          $asset = $release.assets | Where-Object { $_.name -like "mpv-dev-x86_64-*.7z" } | Select-Object -First 1
+
+          if (-not $asset) {
+            Write-Error "Could not locate mpv-dev-x86_64 asset in latest release."
             exit 1
           }
+
+          Write-Host "Downloading $($asset.name) from $($asset.browser_download_url)..."
+          curl.exe -fsSL -L --retry 5 -o "C:\mpv-dev.7z" "$($asset.browser_download_url)"
+
+          Write-Host "Extracting C:\mpv-dev.7z..."
           7z x "C:\mpv-dev.7z" -oC:\libmpv -y | Out-Null
+
+          Write-Host "Locating import libraries..."
           Get-ChildItem -Path "C:\libmpv" -Recurse | Where-Object { $_.Name -like "*.dll.a" -or $_.Name -like "*.lib" } | ForEach-Object {
+            Write-Host "Copying $($_.FullName) to C:\libmpv\mpv.lib"
             Copy-Item $_.FullName "C:\libmpv\mpv.lib" -Force
           }
+
+          if (-not (Test-Path "C:\libmpv\mpv.lib")) {
+            Write-Error "mpv.lib was not created!"
+            exit 1
+          }
+
           echo "MPV_DIR=C:\libmpv" >> $env:GITHUB_ENV
           echo "C:\libmpv" >> $env:GITHUB_PATH
 
