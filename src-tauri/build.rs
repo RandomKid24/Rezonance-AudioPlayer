@@ -22,7 +22,7 @@ fn main() {
                 if let Ok(mpv_dir) = std::env::var("MPV_DIR") {
                     println!("cargo:rustc-link-search=native={}", mpv_dir);
                 }
-                for dir in &["C:\\mpv", "C:\\mpv\\lib"] {
+                for dir in &["C:\\libmpv", "C:\\libmpv\\lib", "C:\\mpv", "C:\\mpv\\lib"] {
                     if std::path::Path::new(dir).exists() {
                         println!("cargo:rustc-link-search=native={}", dir);
                     }

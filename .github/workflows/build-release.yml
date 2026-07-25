@@ -74,11 +74,29 @@ jobs:
         if: matrix.os == 'macos-latest'
         run: brew install mpv
 
-      - name: Install Windows dependencies
+      - name: Install Windows dependencies (libmpv developer files)
         if: matrix.os == 'windows-latest'
-        run: choco install mpv -y --no-progress
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path "C:\libmpv"
+          $url = "https://sourceforge.net/projects/mpv-player-windows/files/libmpv/mpv-dev-x86_64-20240428-git-79e884e.7z/download"
+          try {
+            Invoke-WebRequest -Uri $url -OutFile "C:\mpv-dev.7z" -UserAgent "Mozilla/5.0"
+            7z x "C:\mpv-dev.7z" -oC:\libmpv -y
+          } catch {
+            Write-Host "Downloading fallback libmpv archive..."
+            $fallbackUrl = "https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/2024-03-31/mpv-dev-x86_64-20240331-git-b788647.7z"
+            Invoke-WebRequest -Uri $fallbackUrl -OutFile "C:\mpv-dev.7z"
+            7z x "C:\mpv-dev.7z" -oC:\libmpv -y
+          }
+          if (Test-Path "C:\libmpv\libmpv.dll.a") { Copy-Item "C:\libmpv\libmpv.dll.a" "C:\libmpv\mpv.lib" -Force }
+          if (Test-Path "C:\libmpv\libmpv.lib") { Copy-Item "C:\libmpv\libmpv.lib" "C:\libmpv\mpv.lib" -Force }
+          echo "MPV_DIR=C:\libmpv" >> $env:GITHUB_ENV
+          echo "C:\libmpv" >> $env:GITHUB_PATH
 
       - name: Build Tauri desktop artifacts
+        env:
+          MPV_DIR: C:\libmpv
         run: npm run tauri build
 
       - name: Upload build artifacts
