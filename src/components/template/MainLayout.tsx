@@ -120,7 +120,24 @@ export function MainLayout({ children }: MainLayoutProps) {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [settings.shortcuts, togglePlay, nextTrack, previousTrack, skipForward, skipBackward, setVolume, volume, toggleMute, toggleShuffle, toggleRepeat, toggleFavorite, currentTrack, searchOpen, setSearchOpen, toggleSidebar]);
+  }, [
+    settings.shortcuts,
+    togglePlay,
+    nextTrack,
+    previousTrack,
+    skipForward,
+    skipBackward,
+    setVolume,
+    volume,
+    toggleMute,
+    toggleShuffle,
+    toggleRepeat,
+    toggleFavorite,
+    currentTrack,
+    searchOpen,
+    setSearchOpen,
+    toggleSidebar,
+  ]);
 
   useEffect(() => {
     loadPlayerState();
@@ -144,13 +161,15 @@ export function MainLayout({ children }: MainLayoutProps) {
   useEffect(() => {
     if (!settingsLoaded.current) return;
     setPartial("ui", { ...settings.ui, show_sidebar: sidebarOpen });
-  }, [sidebarOpen]);
+  }, [sidebarOpen, setPartial, settings.ui]);
 
   return (
-    <div className={cn(
-      "relative flex h-screen w-screen flex-col bg-[#0c0c0e] text-white selection:bg-indigo-600 selection:text-white overflow-hidden",
-      !settings.ui.animations_enabled && "[&_*]:!transition-none [&_*]:!animation-none",
-    )}>
+    <div
+      className={cn(
+        "relative flex h-screen w-screen flex-col bg-[#0c0c0e] text-white selection:bg-indigo-600 selection:text-white overflow-hidden",
+        !settings.ui.animations_enabled && "[&_*]:!transition-none [&_*]:!animation-none",
+      )}
+    >
       {/* Floating Toggle Button with smooth fade+scale transition */}
       <button
         onClick={toggleSidebar}
@@ -181,9 +200,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           </div>
         </aside>
 
-        <main className="flex-1 overflow-y-auto bg-[#0c0c0e] scroll-smooth">
-          {children}
-        </main>
+        <main className="flex-1 overflow-y-auto bg-[#0c0c0e] scroll-smooth">{children}</main>
       </div>
 
       {/* Bottom Section: Attached Now Playing Player Bar */}

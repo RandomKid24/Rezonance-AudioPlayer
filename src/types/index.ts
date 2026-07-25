@@ -240,7 +240,8 @@ export interface Settings {
 
 export type RepeatMode = "off" | "one" | "all";
 
-export type LibraryView = "tracks" | "albums" | "artists" | "genres" | "favorites" | "recently-played" | "most-played";
+export type LibraryView =
+  "tracks" | "albums" | "artists" | "genres" | "favorites" | "recently-played" | "most-played";
 
 export type NowPlayingBarStyle = "full" | "compact" | "hidden";
 

@@ -1,26 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
-import {
-  Clock,
-  TrendingUp,
-  Music,
-  FolderOpen,
-  Plus,
-  Play,
-  Pause,
-  Sparkles,
-} from "lucide-react";
+import { Clock, TrendingUp, Music, FolderOpen, Plus, Play, Pause, Sparkles } from "lucide-react";
 import { useLibraryStore } from "@/stores/library-store";
 import { usePlayerStore } from "@/stores/player-store";
 import { useUIStore } from "@/stores/ui-store";
 import { Button } from "@/components/ui/Button";
-import {
-  cn,
-  formatDuration,
-  getTrackDisplayTitle,
-  getTrackDisplayArtist,
-} from "@/lib/utils";
+import { cn, formatDuration, getTrackDisplayTitle, getTrackDisplayArtist } from "@/lib/utils";
 import type { Track } from "@/types";
 
 const gradientGradients = [
@@ -83,7 +69,12 @@ export function HomePage() {
               <span className="w-0.5 bg-indigo-400 rounded-full animate-eq-3" />
             </div>
           ) : (
-            <span className={cn("group-hover:hidden tabular-nums font-semibold", isCurrent ? "text-indigo-400 font-bold" : "text-zinc-400")}>
+            <span
+              className={cn(
+                "group-hover:hidden tabular-nums font-semibold",
+                isCurrent ? "text-indigo-400 font-bold" : "text-zinc-400",
+              )}
+            >
               {index + 1}
             </span>
           )}
@@ -103,7 +94,12 @@ export function HomePage() {
           {track.album_art_path ? (
             <img src={track.album_art_path} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className={cn("flex h-full w-full items-center justify-center bg-gradient-to-br text-white shadow-inner", gradientClass)}>
+            <div
+              className={cn(
+                "flex h-full w-full items-center justify-center bg-gradient-to-br text-white shadow-inner",
+                gradientClass,
+              )}
+            >
               <Music className="h-4 w-4" />
             </div>
           )}
@@ -169,7 +165,9 @@ export function HomePage() {
             <FolderOpen className="h-7 w-7" />
           </div>
           <h2 className="mb-1 text-base font-bold text-white">Your Library is Empty</h2>
-          <p className="mb-6 text-xs text-zinc-400 max-w-sm mx-auto">Scan a folder on your computer to import audio files into your offline media library.</p>
+          <p className="mb-6 text-xs text-zinc-400 max-w-sm mx-auto">
+            Scan a folder on your computer to import audio files into your offline media library.
+          </p>
           <Button onClick={() => openModal("scanFolder")} variant="primary" size="md">
             <Plus className="h-4 w-4" />
             <span>{t("library.scanFolder")}</span>
@@ -185,7 +183,9 @@ export function HomePage() {
             <h2 className="text-base font-bold tracking-tight">{t("home.recentlyPlayed")}</h2>
           </div>
           <div className="divide-y-0">
-            {recentlyPlayed.slice(0, 5).map((track, i) => renderTrackItem(track, recentlyPlayed, i))}
+            {recentlyPlayed
+              .slice(0, 5)
+              .map((track, i) => renderTrackItem(track, recentlyPlayed, i))}
           </div>
         </section>
       )}

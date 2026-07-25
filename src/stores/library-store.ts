@@ -2,7 +2,8 @@ import { create } from "zustand";
 import type { Track } from "@/types";
 import * as api from "@/lib/api";
 
-export type SortField = "title" | "artist" | "album" | "duration" | "genre" | "year" | "date_added" | "play_count";
+export type SortField =
+  "title" | "artist" | "album" | "duration" | "genre" | "year" | "date_added" | "play_count";
 export type SortDirection = "asc" | "desc";
 
 interface LibraryState {
@@ -157,13 +158,15 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   toggleFavorite: async (trackId) => {
     try {
       const newFav = await api.libraryToggleFavorite(trackId);
-      const updateTrack = (t: Track) =>
-        t.id === trackId ? { ...t, favorite: newFav } : t;
+      const updateTrack = (t: Track) => (t.id === trackId ? { ...t, favorite: newFav } : t);
 
       set((state) => ({
         tracks: state.tracks.map(updateTrack),
         favorites: newFav
-          ? [...state.tracks.filter((t) => t.id === trackId), ...state.favorites.filter((t) => t.id !== trackId)]
+          ? [
+              ...state.tracks.filter((t) => t.id === trackId),
+              ...state.favorites.filter((t) => t.id !== trackId),
+            ]
           : state.favorites.filter((t) => t.id !== trackId),
         recentlyPlayed: state.recentlyPlayed.map(updateTrack),
         mostPlayed: state.mostPlayed.map(updateTrack),

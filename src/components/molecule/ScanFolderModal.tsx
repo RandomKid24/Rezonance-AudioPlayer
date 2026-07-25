@@ -67,15 +67,17 @@ export function ScanFolderModal() {
     >
       <div className="space-y-4">
         <div>
-          <label className="mb-1 block text-xs font-semibold text-text-primary">
-            Folder Path
-          </label>
+          <label className="mb-1 block text-xs font-semibold text-text-primary">Folder Path</label>
           <div className="flex gap-2">
             <input
               type="text"
               value={folderPath}
               onChange={(e) => setFolderPath(e.target.value)}
-              placeholder={navigator.userAgent.includes("Win") ? "C:\\path\\to\\music" : "/path/to/music/folder"}
+              placeholder={
+                navigator.userAgent.includes("Win")
+                  ? "C:\\path\\to\\music"
+                  : "/path/to/music/folder"
+              }
               className="flex-1 rounded-md border border-border-default bg-base px-3 h-9 text-xs text-text-primary placeholder:text-text-tertiary transition-colors focus:border-accent outline-none"
             />
             <Button
@@ -107,11 +109,7 @@ export function ScanFolderModal() {
         <Button variant="ghost" size="sm" onClick={closeModal} disabled={isScanning}>
           Cancel
         </Button>
-        <Button
-          size="sm"
-          onClick={handleScan}
-          disabled={!folderPath.trim() || isScanning}
-        >
+        <Button size="sm" onClick={handleScan} disabled={!folderPath.trim() || isScanning}>
           {isScanning ? (
             <>
               <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />

@@ -16,12 +16,7 @@ import {
   RotateCcw,
   RotateCw,
 } from "lucide-react";
-import {
-  cn,
-  formatDuration,
-  getTrackDisplayTitle,
-  getTrackDisplayArtist,
-} from "@/lib/utils";
+import { cn, formatDuration, getTrackDisplayTitle, getTrackDisplayArtist } from "@/lib/utils";
 import { usePlayerStore } from "@/stores/player-store";
 import { useLibraryStore } from "@/stores/library-store";
 
@@ -54,39 +49,44 @@ export function NowPlayingBar() {
   const [localVolume, setLocalVolume] = useState<number | null>(null);
   const volumeDebounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const displayVolume = localVolume !== null ? localVolume : (muted ? 0 : volume);
+  const displayVolume = localVolume !== null ? localVolume : muted ? 0 : volume;
   const progress = duration > 0 ? (position / duration) * 100 : 0;
 
-  const handleVolumeChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = parseFloat(e.target.value);
-    // Update local state immediately for smooth UI
-    setLocalVolume(val);
-    // Debounce the IPC call to avoid flooding the Rust backend
-    if (volumeDebounce.current) clearTimeout(volumeDebounce.current);
-    volumeDebounce.current = setTimeout(() => {
-      setVolume(val);
-      setLocalVolume(null); // release local control back to store
-    }, 50);
-  }, [setVolume]);
+  const handleVolumeChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const val = parseFloat(e.target.value);
+      // Update local state immediately for smooth UI
+      setLocalVolume(val);
+      // Debounce the IPC call to avoid flooding the Rust backend
+      if (volumeDebounce.current) clearTimeout(volumeDebounce.current);
+      volumeDebounce.current = setTimeout(() => {
+        setVolume(val);
+        setLocalVolume(null); // release local control back to store
+      }, 50);
+    },
+    [setVolume],
+  );
 
-  const handleVolumeWheel = useCallback((e: React.WheelEvent) => {
-    e.preventDefault();
-    const current = muted ? 0 : volume;
-    const delta = e.deltaY < 0 ? 0.05 : -0.05;
-    const next = Math.max(0, Math.min(1, current + delta));
-    setVolume(next);
-  }, [volume, muted, setVolume]);
+  const handleVolumeWheel = useCallback(
+    (e: React.WheelEvent) => {
+      e.preventDefault();
+      const current = muted ? 0 : volume;
+      const delta = e.deltaY < 0 ? 0.05 : -0.05;
+      const next = Math.max(0, Math.min(1, current + delta));
+      setVolume(next);
+    },
+    [volume, muted, setVolume],
+  );
 
-  const handleSeekChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    seek(Number(e.target.value));
-  }, [seek]);
+  const handleSeekChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      seek(Number(e.target.value));
+    },
+    [seek],
+  );
 
   const VolumeIcon =
-    displayVolume === 0 || muted
-      ? VolumeX
-      : displayVolume < 0.5
-        ? Volume1
-        : Volume2;
+    displayVolume === 0 || muted ? VolumeX : displayVolume < 0.5 ? Volume1 : Volume2;
 
   return (
     <>
@@ -127,15 +127,10 @@ export function NowPlayingBar() {
                 onClick={() => currentTrack.id && toggleFavorite(currentTrack.id)}
                 className={cn(
                   "flex-shrink-0 rounded-lg p-1.5 transition-colors cursor-pointer",
-                  currentTrack.favorite
-                    ? "text-indigo-400"
-                    : "text-zinc-500 hover:text-white",
+                  currentTrack.favorite ? "text-indigo-400" : "text-zinc-500 hover:text-white",
                 )}
               >
-                <Heart
-                  className="h-4 w-4"
-                  fill={currentTrack.favorite ? "currentColor" : "none"}
-                />
+                <Heart className="h-4 w-4" fill={currentTrack.favorite ? "currentColor" : "none"} />
               </button>
             </>
           ) : (
@@ -216,11 +211,7 @@ export function NowPlayingBar() {
                 repeat !== "off" ? "text-indigo-400" : "text-zinc-400 hover:text-white",
               )}
             >
-              {repeat === "one" ? (
-                <Repeat1 className="h-4 w-4" />
-              ) : (
-                <Repeat className="h-4 w-4" />
-              )}
+              {repeat === "one" ? <Repeat1 className="h-4 w-4" /> : <Repeat className="h-4 w-4" />}
             </button>
           </div>
 
@@ -257,10 +248,7 @@ export function NowPlayingBar() {
           >
             <VolumeIcon className="h-4 w-4" />
           </button>
-          <div
-            className="relative flex w-[110px] items-center"
-            onWheel={handleVolumeWheel}
-          >
+          <div className="relative flex w-[110px] items-center" onWheel={handleVolumeWheel}>
             <input
               type="range"
               min={0}

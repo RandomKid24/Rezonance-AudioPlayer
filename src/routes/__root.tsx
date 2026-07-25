@@ -5,11 +5,14 @@ import * as api from "@/lib/api";
 
 function RootComponent() {
   useEffect(() => {
-    api.echo("IPC test from frontend").then((v) => {
-      console.log("Echo response:", v);
-    }).catch((e) => {
-      console.error("Echo FAILED — IPC may be broken:", e);
-    });
+    api
+      .echo("IPC test from frontend")
+      .then((v) => {
+        console.log("Echo response:", v);
+      })
+      .catch((e) => {
+        console.error("Echo FAILED — IPC may be broken:", e);
+      });
   }, []);
 
   return (

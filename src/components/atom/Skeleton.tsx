@@ -5,7 +5,5 @@ interface SkeletonProps {
 }
 
 export function Skeleton({ className }: SkeletonProps) {
-  return (
-    <div className={cn("animate-pulse rounded-md bg-surface-3", className)} />
-  );
+  return <div className={cn("animate-pulse rounded-md bg-surface-3", className)} />;
 }

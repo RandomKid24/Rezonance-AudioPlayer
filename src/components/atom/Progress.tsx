@@ -7,12 +7,7 @@ interface ProgressProps {
   indicatorClassName?: string;
 }
 
-export function Progress({
-  value = 0,
-  max = 100,
-  className,
-  indicatorClassName,
-}: ProgressProps) {
+export function Progress({ value = 0, max = 100, className, indicatorClassName }: ProgressProps) {
   const percent = max > 0 ? Math.min((value / max) * 100, 100) : 0;
 
   return (
@@ -24,7 +19,10 @@ export function Progress({
       className={cn("h-1.5 w-full overflow-hidden rounded-full bg-surface-3", className)}
     >
       <div
-        className={cn("h-full rounded-full bg-primary transition-all duration-200", indicatorClassName)}
+        className={cn(
+          "h-full rounded-full bg-primary transition-all duration-200",
+          indicatorClassName,
+        )}
         style={{ width: `${percent}%` }}
       />
     </div>

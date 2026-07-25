@@ -202,7 +202,10 @@ export function ChangelogModal() {
               {release.sections.map((section, idx) => {
                 const SectionIcon = section.icon;
                 return (
-                  <div key={idx} className="rounded-xl border border-white/[0.06] bg-[#14141d] p-3.5 space-y-2">
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-white/[0.06] bg-[#14141d] p-3.5 space-y-2"
+                  >
                     <div className="flex items-center gap-2 text-xs font-bold text-indigo-400">
                       <SectionIcon className="h-4 w-4" />
                       <span>{section.title}</span>

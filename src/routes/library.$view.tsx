@@ -50,22 +50,33 @@ function LibraryViewPage() {
         loadMostPlayed();
         break;
     }
-  }, [view, loadTracks, loadAlbums, loadArtists, loadGenres, loadFavorites, loadRecentlyPlayed, loadMostPlayed]);
+  }, [
+    view,
+    loadTracks,
+    loadAlbums,
+    loadArtists,
+    loadGenres,
+    loadFavorites,
+    loadRecentlyPlayed,
+    loadMostPlayed,
+  ]);
 
-  const displayTracks = searchQuery ? searchResults : (() => {
-    switch (view) {
-      case "tracks":
-        return tracks;
-      case "favorites":
-        return favorites;
-      case "recently-played":
-        return recentlyPlayed;
-      case "most-played":
-        return mostPlayed;
-      default:
-        return tracks;
-    }
-  })();
+  const displayTracks = searchQuery
+    ? searchResults
+    : (() => {
+        switch (view) {
+          case "tracks":
+            return tracks;
+          case "favorites":
+            return favorites;
+          case "recently-played":
+            return recentlyPlayed;
+          case "most-played":
+            return mostPlayed;
+          default:
+            return tracks;
+        }
+      })();
 
   return (
     <ContentArea
@@ -81,7 +92,15 @@ function LibraryViewPage() {
 
 export const Route = createFileRoute("/library/$view")({
   beforeLoad: ({ params }) => {
-    const validViews = ["tracks", "albums", "artists", "genres", "favorites", "recently-played", "most-played"];
+    const validViews = [
+      "tracks",
+      "albums",
+      "artists",
+      "genres",
+      "favorites",
+      "recently-played",
+      "most-played",
+    ];
     if (!validViews.includes(params.view)) {
       throw redirect({ to: "/library/$view", params: { view: "tracks" } });
     }

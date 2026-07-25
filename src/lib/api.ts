@@ -1,10 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type {
-  Track,
-  Playlist,
-  Settings,
-  PlayerStateResponse,
-} from "@/types";
+import type { Track, Playlist, Settings, PlayerStateResponse } from "@/types";
 
 export async function libraryScan(path: string): Promise<number> {
   return invoke<number>("library_scan", { path });
@@ -26,10 +21,7 @@ export async function libraryToggleFavorite(id: number): Promise<boolean> {
   return invoke<boolean>("library_toggle_favorite", { id });
 }
 
-export async function libraryUpdateRating(
-  id: number,
-  rating: number | null,
-): Promise<void> {
+export async function libraryUpdateRating(id: number, rating: number | null): Promise<void> {
   return invoke<void>("library_update_rating", { id, rating });
 }
 
@@ -37,9 +29,7 @@ export async function libraryGetFavorites(): Promise<Track[]> {
   return invoke<Track[]>("library_get_favorites");
 }
 
-export async function libraryGetRecentlyPlayed(
-  limit?: number,
-): Promise<Track[]> {
+export async function libraryGetRecentlyPlayed(limit?: number): Promise<Track[]> {
   return invoke<Track[]>("library_get_recently_played", { limit: limit ?? 50 });
 }
 
@@ -63,10 +53,7 @@ export async function libraryGetCount(): Promise<number> {
   return invoke<number>("library_get_count");
 }
 
-export async function playlistCreate(
-  name: string,
-  description?: string,
-): Promise<number> {
+export async function playlistCreate(name: string, description?: string): Promise<number> {
   return invoke<number>("playlist_create", {
     name,
     description: description ?? null,
@@ -93,19 +80,14 @@ export async function playlistAddTrack(
   });
 }
 
-export async function playlistRemoveTrack(
-  playlistId: number,
-  trackId: number,
-): Promise<boolean> {
+export async function playlistRemoveTrack(playlistId: number, trackId: number): Promise<boolean> {
   return invoke<boolean>("playlist_remove_track", {
     playlistId,
     trackId,
   });
 }
 
-export async function playlistGetTracks(
-  playlistId: number,
-): Promise<Track[]> {
+export async function playlistGetTracks(playlistId: number): Promise<Track[]> {
   return invoke<Track[]>("playlist_get_tracks", {
     playlistId,
   });
@@ -119,10 +101,7 @@ export async function playerPlay(trackId: number): Promise<void> {
   return invoke<void>("player_play", { trackId });
 }
 
-export async function playerPlayTracks(
-  trackIds: number[],
-  startIndex?: number,
-): Promise<void> {
+export async function playerPlayTracks(trackIds: number[], startIndex?: number): Promise<void> {
   return invoke<void>("player_play_tracks", {
     trackIds: trackIds,
     startIndex: startIndex ?? null,

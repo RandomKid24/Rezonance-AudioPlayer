@@ -108,19 +108,25 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       // Call backend to actually play the audio
       const trackIds = newQueue.map((t) => t.id).filter((id): id is number => id != null);
       if (trackIds.length > 0) {
-        api.playerPlayTracks(trackIds, newIndex).then(() => {
-          set({ error: null });
-        }).catch((e) => {
-          console.error("Failed to play tracks:", e);
-          set({ error: String(e) });
-        });
+        api
+          .playerPlayTracks(trackIds, newIndex)
+          .then(() => {
+            set({ error: null });
+          })
+          .catch((e) => {
+            console.error("Failed to play tracks:", e);
+            set({ error: String(e) });
+          });
       } else if (track.id != null) {
-        api.playerPlay(track.id).then(() => {
-          set({ error: null });
-        }).catch((e) => {
-          console.error("Failed to play track:", e);
-          set({ error: String(e) });
-        });
+        api
+          .playerPlay(track.id)
+          .then(() => {
+            set({ error: null });
+          })
+          .catch((e) => {
+            console.error("Failed to play track:", e);
+            set({ error: String(e) });
+          });
       }
 
       startPositionTimer(get, set);
@@ -177,12 +183,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
     // Play the track at the correct queue position via backend
     const trackIds = queue.map((t) => t.id).filter((id): id is number => id != null);
     if (trackIds.length > 0) {
-      api.playerPlayTracks(trackIds, nextIndex).then(() => {
-        set({ error: null });
-      }).catch((e) => {
-        console.error("Failed to play next:", e);
-        set({ error: String(e) });
-      });
+      api
+        .playerPlayTracks(trackIds, nextIndex)
+        .then(() => {
+          set({ error: null });
+        })
+        .catch((e) => {
+          console.error("Failed to play next:", e);
+          set({ error: String(e) });
+        });
     }
 
     startPositionTimer(get, set);
@@ -210,12 +219,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
 
     const trackIds = queue.map((t) => t.id).filter((id): id is number => id != null);
     if (trackIds.length > 0) {
-      api.playerPlayTracks(trackIds, prevIndex).then(() => {
-        set({ error: null });
-      }).catch((e) => {
-        console.error("Failed to play previous:", e);
-        set({ error: String(e) });
-      });
+      api
+        .playerPlayTracks(trackIds, prevIndex)
+        .then(() => {
+          set({ error: null });
+        })
+        .catch((e) => {
+          console.error("Failed to play previous:", e);
+          set({ error: String(e) });
+        });
     }
 
     startPositionTimer(get, set);

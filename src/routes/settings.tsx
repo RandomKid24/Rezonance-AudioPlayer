@@ -155,25 +155,40 @@ function SettingsPage() {
     resetSettings();
   };
 
-  const updateGeneral = <K extends keyof Settings["general"]>(key: K, value: Settings["general"][K]) => {
+  const updateGeneral = <K extends keyof Settings["general"]>(
+    key: K,
+    value: Settings["general"][K],
+  ) => {
     setPartial("general", { ...settings.general, [key]: value });
   };
-  const updatePlayback = <K extends keyof Settings["playback"]>(key: K, value: Settings["playback"][K]) => {
+  const updatePlayback = <K extends keyof Settings["playback"]>(
+    key: K,
+    value: Settings["playback"][K],
+  ) => {
     setPartial("playback", { ...settings.playback, [key]: value });
   };
-  const updateLibrary = <K extends keyof Settings["library"]>(key: K, value: Settings["library"][K]) => {
+  const updateLibrary = <K extends keyof Settings["library"]>(
+    key: K,
+    value: Settings["library"][K],
+  ) => {
     setPartial("library", { ...settings.library, [key]: value });
   };
   const updateAudio = <K extends keyof Settings["audio"]>(key: K, value: Settings["audio"][K]) => {
     setPartial("audio", { ...settings.audio, [key]: value });
   };
-  const updateNetwork = <K extends keyof Settings["network"]>(key: K, value: Settings["network"][K]) => {
+  const updateNetwork = <K extends keyof Settings["network"]>(
+    key: K,
+    value: Settings["network"][K],
+  ) => {
     setPartial("network", { ...settings.network, [key]: value });
   };
   const updateUI = <K extends keyof Settings["ui"]>(key: K, value: Settings["ui"][K]) => {
     setPartial("ui", { ...settings.ui, [key]: value });
   };
-  const updatePrivacy = <K extends keyof Settings["privacy"]>(key: K, value: Settings["privacy"][K]) => {
+  const updatePrivacy = <K extends keyof Settings["privacy"]>(
+    key: K,
+    value: Settings["privacy"][K],
+  ) => {
     setPartial("privacy", { ...settings.privacy, [key]: value });
   };
 
@@ -183,7 +198,9 @@ function SettingsPage() {
       <div className="flex items-center justify-between border-b border-indigo-500/15 px-8 py-6 flex-shrink-0">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">{t("settings.title")}</h1>
-          <p className="mt-1 text-xs text-zinc-400">Configure application language and audio options</p>
+          <p className="mt-1 text-xs text-zinc-400">
+            Configure application language and audio options
+          </p>
         </div>
 
         {/* Action Buttons */}
@@ -236,20 +253,50 @@ function SettingsPage() {
                 ]}
               />
             </SettingRow>
-            <SettingRow label={t("settings.startOnLogin")} description="Start application on system login">
-              <Toggle checked={settings.general.start_on_login} onChange={(v) => updateGeneral("start_on_login", v)} />
+            <SettingRow
+              label={t("settings.startOnLogin")}
+              description="Start application on system login"
+            >
+              <Toggle
+                checked={settings.general.start_on_login}
+                onChange={(v) => updateGeneral("start_on_login", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.minimizeToTray")} description="Minimize app window to system tray">
-              <Toggle checked={settings.general.minimize_to_tray} onChange={(v) => updateGeneral("minimize_to_tray", v)} />
+            <SettingRow
+              label={t("settings.minimizeToTray")}
+              description="Minimize app window to system tray"
+            >
+              <Toggle
+                checked={settings.general.minimize_to_tray}
+                onChange={(v) => updateGeneral("minimize_to_tray", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.closeToTray")} description="Keep music playing in background when window is closed">
-              <Toggle checked={settings.general.close_to_tray} onChange={(v) => updateGeneral("close_to_tray", v)} />
+            <SettingRow
+              label={t("settings.closeToTray")}
+              description="Keep music playing in background when window is closed"
+            >
+              <Toggle
+                checked={settings.general.close_to_tray}
+                onChange={(v) => updateGeneral("close_to_tray", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.checkUpdates")} description="Automatically check for software updates">
-              <Toggle checked={settings.general.check_updates} onChange={(v) => updateGeneral("check_updates", v)} />
+            <SettingRow
+              label={t("settings.checkUpdates")}
+              description="Automatically check for software updates"
+            >
+              <Toggle
+                checked={settings.general.check_updates}
+                onChange={(v) => updateGeneral("check_updates", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.portableMode")} description="Store settings in application folder">
-              <Toggle checked={settings.general.portable_mode} onChange={(v) => updateGeneral("portable_mode", v)} />
+            <SettingRow
+              label={t("settings.portableMode")}
+              description="Store settings in application folder"
+            >
+              <Toggle
+                checked={settings.general.portable_mode}
+                onChange={(v) => updateGeneral("portable_mode", v)}
+              />
             </SettingRow>
           </SectionCard>
 
@@ -259,19 +306,46 @@ function SettingsPage() {
             title={t("settings.playback")}
             subtitle="Crossfade, gapless, and replay gain options"
           >
-            <SettingRow label={t("settings.crossfade")} description="Smooth transition between tracks">
-              <Toggle checked={settings.playback.crossfade_enabled} onChange={(v) => updatePlayback("crossfade_enabled", v)} />
+            <SettingRow
+              label={t("settings.crossfade")}
+              description="Smooth transition between tracks"
+            >
+              <Toggle
+                checked={settings.playback.crossfade_enabled}
+                onChange={(v) => updatePlayback("crossfade_enabled", v)}
+              />
             </SettingRow>
             {settings.playback.crossfade_enabled && (
-              <SettingRow label={t("settings.crossfadeDuration")} description="Crossfade duration in seconds">
-                <NumberInput value={settings.playback.crossfade_duration} onChange={(v) => updatePlayback("crossfade_duration", v)} min={1} max={30} step={0.5} />
+              <SettingRow
+                label={t("settings.crossfadeDuration")}
+                description="Crossfade duration in seconds"
+              >
+                <NumberInput
+                  value={settings.playback.crossfade_duration}
+                  onChange={(v) => updatePlayback("crossfade_duration", v)}
+                  min={1}
+                  max={30}
+                  step={0.5}
+                />
               </SettingRow>
             )}
-            <SettingRow label={t("settings.gaplessPlayback")} description="Eliminate silence between album tracks">
-              <Toggle checked={settings.playback.gapless_playback} onChange={(v) => updatePlayback("gapless_playback", v)} />
+            <SettingRow
+              label={t("settings.gaplessPlayback")}
+              description="Eliminate silence between album tracks"
+            >
+              <Toggle
+                checked={settings.playback.gapless_playback}
+                onChange={(v) => updatePlayback("gapless_playback", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.replayGain")} description="Balance track volume metadata">
-              <Toggle checked={settings.playback.replay_gain_enabled} onChange={(v) => updatePlayback("replay_gain_enabled", v)} />
+            <SettingRow
+              label={t("settings.replayGain")}
+              description="Balance track volume metadata"
+            >
+              <Toggle
+                checked={settings.playback.replay_gain_enabled}
+                onChange={(v) => updatePlayback("replay_gain_enabled", v)}
+              />
             </SettingRow>
             {settings.playback.replay_gain_enabled && (
               <>
@@ -287,7 +361,13 @@ function SettingsPage() {
                   />
                 </SettingRow>
                 <SettingRow label={t("settings.replayGainPreamp")}>
-                  <NumberInput value={settings.playback.replay_gain_preamp} onChange={(v) => updatePlayback("replay_gain_preamp", v)} min={-20} max={20} step={0.5} />
+                  <NumberInput
+                    value={settings.playback.replay_gain_preamp}
+                    onChange={(v) => updatePlayback("replay_gain_preamp", v)}
+                    min={-20}
+                    max={20}
+                    step={0.5}
+                  />
                 </SettingRow>
               </>
             )}
@@ -333,17 +413,41 @@ function SettingsPage() {
                 ]}
               />
             </SettingRow>
-            <SettingRow label={t("settings.enableEq")} description="Enable active frequency equalizer">
-              <Toggle checked={settings.audio.enable_eq} onChange={(v) => updateAudio("enable_eq", v)} />
+            <SettingRow
+              label={t("settings.enableEq")}
+              description="Enable active frequency equalizer"
+            >
+              <Toggle
+                checked={settings.audio.enable_eq}
+                onChange={(v) => updateAudio("enable_eq", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.enableReverb")} description="Enable environmental reverb">
-              <Toggle checked={settings.audio.enable_reverb} onChange={(v) => updateAudio("enable_reverb", v)} />
+            <SettingRow
+              label={t("settings.enableReverb")}
+              description="Enable environmental reverb"
+            >
+              <Toggle
+                checked={settings.audio.enable_reverb}
+                onChange={(v) => updateAudio("enable_reverb", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.enableCompressor")} description="Enable dynamic range compression">
-              <Toggle checked={settings.audio.enable_compressor} onChange={(v) => updateAudio("enable_compressor", v)} />
+            <SettingRow
+              label={t("settings.enableCompressor")}
+              description="Enable dynamic range compression"
+            >
+              <Toggle
+                checked={settings.audio.enable_compressor}
+                onChange={(v) => updateAudio("enable_compressor", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.volumeNormalize")} description="Normalize audio amplitude across library tracks">
-              <Toggle checked={settings.audio.volume_normalize} onChange={(v) => updateAudio("volume_normalize", v)} />
+            <SettingRow
+              label={t("settings.volumeNormalize")}
+              description="Normalize audio amplitude across library tracks"
+            >
+              <Toggle
+                checked={settings.audio.volume_normalize}
+                onChange={(v) => updateAudio("volume_normalize", v)}
+              />
             </SettingRow>
           </SectionCard>
 
@@ -353,14 +457,32 @@ function SettingsPage() {
             title={t("settings.library")}
             subtitle="Media folder scanning and auto-indexing"
           >
-            <SettingRow label={t("settings.autoScan")} description="Scan music directories periodically">
-              <Toggle checked={settings.library.auto_scan} onChange={(v) => updateLibrary("auto_scan", v)} />
+            <SettingRow
+              label={t("settings.autoScan")}
+              description="Scan music directories periodically"
+            >
+              <Toggle
+                checked={settings.library.auto_scan}
+                onChange={(v) => updateLibrary("auto_scan", v)}
+              />
             </SettingRow>
             <SettingRow label={t("settings.scanInterval")} description="Scan frequency in minutes">
-              <NumberInput value={settings.library.scan_interval_minutes} onChange={(v) => updateLibrary("scan_interval_minutes", v)} min={5} max={1440} step={5} />
+              <NumberInput
+                value={settings.library.scan_interval_minutes}
+                onChange={(v) => updateLibrary("scan_interval_minutes", v)}
+                min={5}
+                max={1440}
+                step={5}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.watchForChanges")} description="Instantly detect newly added files in music folders">
-              <Toggle checked={settings.library.watch_for_changes} onChange={(v) => updateLibrary("watch_for_changes", v)} />
+            <SettingRow
+              label={t("settings.watchForChanges")}
+              description="Instantly detect newly added files in music folders"
+            >
+              <Toggle
+                checked={settings.library.watch_for_changes}
+                onChange={(v) => updateLibrary("watch_for_changes", v)}
+              />
             </SettingRow>
           </SectionCard>
 
@@ -371,13 +493,28 @@ function SettingsPage() {
             subtitle="Interface appearance and layout preferences"
           >
             <SettingRow label={t("settings.showSidebar")} description="Show navigation sidebar">
-              <Toggle checked={settings.ui.show_sidebar} onChange={(v) => updateUI("show_sidebar", v)} />
+              <Toggle
+                checked={settings.ui.show_sidebar}
+                onChange={(v) => updateUI("show_sidebar", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.showAlbumArt")} description="Render cover artwork thumbnails in track lists">
-              <Toggle checked={settings.ui.show_album_art} onChange={(v) => updateUI("show_album_art", v)} />
+            <SettingRow
+              label={t("settings.showAlbumArt")}
+              description="Render cover artwork thumbnails in track lists"
+            >
+              <Toggle
+                checked={settings.ui.show_album_art}
+                onChange={(v) => updateUI("show_album_art", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.animationsEnabled")} description="Enable smooth UI layout transitions">
-              <Toggle checked={settings.ui.animations_enabled} onChange={(v) => updateUI("animations_enabled", v)} />
+            <SettingRow
+              label={t("settings.animationsEnabled")}
+              description="Enable smooth UI layout transitions"
+            >
+              <Toggle
+                checked={settings.ui.animations_enabled}
+                onChange={(v) => updateUI("animations_enabled", v)}
+              />
             </SettingRow>
           </SectionCard>
 
@@ -387,16 +524,32 @@ function SettingsPage() {
             title={t("settings.network")}
             subtitle="Proxy server and network streaming options"
           >
-            <SettingRow label={t("settings.proxyEnabled")} description="Route traffic through HTTP proxy">
-              <Toggle checked={settings.network.proxy_enabled} onChange={(v) => updateNetwork("proxy_enabled", v)} />
+            <SettingRow
+              label={t("settings.proxyEnabled")}
+              description="Route traffic through HTTP proxy"
+            >
+              <Toggle
+                checked={settings.network.proxy_enabled}
+                onChange={(v) => updateNetwork("proxy_enabled", v)}
+              />
             </SettingRow>
             {settings.network.proxy_enabled && (
               <SettingRow label={t("settings.proxyUrl")}>
-                <TextInput value={settings.network.proxy_url} onChange={(v) => updateNetwork("proxy_url", v)} placeholder="http://proxy:8080" />
+                <TextInput
+                  value={settings.network.proxy_url}
+                  onChange={(v) => updateNetwork("proxy_url", v)}
+                  placeholder="http://proxy:8080"
+                />
               </SettingRow>
             )}
-            <SettingRow label={t("settings.dlnaEnabled")} description="Enable DLNA UPnP local media sharing">
-              <Toggle checked={settings.network.dlna_enabled} onChange={(v) => updateNetwork("dlna_enabled", v)} />
+            <SettingRow
+              label={t("settings.dlnaEnabled")}
+              description="Enable DLNA UPnP local media sharing"
+            >
+              <Toggle
+                checked={settings.network.dlna_enabled}
+                onChange={(v) => updateNetwork("dlna_enabled", v)}
+              />
             </SettingRow>
           </SectionCard>
 
@@ -406,14 +559,32 @@ function SettingsPage() {
             title={t("settings.privacy")}
             subtitle="Third-party integrations, scrobbling, and presence"
           >
-            <SettingRow label={t("settings.lastfmScrobble")} description="Scrobble played tracks to Last.fm">
-              <Toggle checked={settings.privacy.lastfm_scrobble} onChange={(v) => updatePrivacy("lastfm_scrobble", v)} />
+            <SettingRow
+              label={t("settings.lastfmScrobble")}
+              description="Scrobble played tracks to Last.fm"
+            >
+              <Toggle
+                checked={settings.privacy.lastfm_scrobble}
+                onChange={(v) => updatePrivacy("lastfm_scrobble", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.crashReporting")} description="Send automated anonymous crash diagnostics">
-              <Toggle checked={settings.privacy.crash_reporting} onChange={(v) => updatePrivacy("crash_reporting", v)} />
+            <SettingRow
+              label={t("settings.crashReporting")}
+              description="Send automated anonymous crash diagnostics"
+            >
+              <Toggle
+                checked={settings.privacy.crash_reporting}
+                onChange={(v) => updatePrivacy("crash_reporting", v)}
+              />
             </SettingRow>
-            <SettingRow label={t("settings.usageStatistics")} description="Send anonymous application performance stats">
-              <Toggle checked={settings.privacy.usage_statistics} onChange={(v) => updatePrivacy("usage_statistics", v)} />
+            <SettingRow
+              label={t("settings.usageStatistics")}
+              description="Send anonymous application performance stats"
+            >
+              <Toggle
+                checked={settings.privacy.usage_statistics}
+                onChange={(v) => updatePrivacy("usage_statistics", v)}
+              />
             </SettingRow>
           </SectionCard>
 
@@ -424,22 +595,24 @@ function SettingsPage() {
             subtitle="Global and in-app hotkey bindings"
           >
             <div className="space-y-1 pt-1">
-              {([
-                ["app_play_pause", t("player.play") + " / " + t("player.pause")],
-                ["app_next", t("player.next")],
-                ["app_previous", t("player.previous")],
-                ["app_skip_forward", t("player.skipForward")],
-                ["app_skip_backward", t("player.skipBackward")],
-                ["app_volume_up", t("settings.volume") + " ↑"],
-                ["app_volume_down", t("settings.volume") + " ↓"],
-                ["app_mute", t("player.mute")],
-                ["app_search", t("library.searchPlaceholder")],
-                ["app_settings", t("settings.title")],
-                ["app_toggle_sidebar", t("settings.showSidebar")],
-                ["app_shuffle", t("player.shuffle")],
-                ["app_repeat", t("player.repeat")],
-                ["app_favorite", t("nav.favorites")],
-              ] as const).map(([key, label]) => (
+              {(
+                [
+                  ["app_play_pause", t("player.play") + " / " + t("player.pause")],
+                  ["app_next", t("player.next")],
+                  ["app_previous", t("player.previous")],
+                  ["app_skip_forward", t("player.skipForward")],
+                  ["app_skip_backward", t("player.skipBackward")],
+                  ["app_volume_up", t("settings.volume") + " ↑"],
+                  ["app_volume_down", t("settings.volume") + " ↓"],
+                  ["app_mute", t("player.mute")],
+                  ["app_search", t("library.searchPlaceholder")],
+                  ["app_settings", t("settings.title")],
+                  ["app_toggle_sidebar", t("settings.showSidebar")],
+                  ["app_shuffle", t("player.shuffle")],
+                  ["app_repeat", t("player.repeat")],
+                  ["app_favorite", t("nav.favorites")],
+                ] as const
+              ).map(([key, label]) => (
                 <div
                   key={key}
                   className="flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors hover:bg-white/[0.04]"
@@ -485,4 +658,3 @@ function SettingsPage() {
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
 });
-

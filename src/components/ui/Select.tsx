@@ -47,7 +47,10 @@ export function Select({
   }, []);
 
   return (
-    <div ref={containerRef} className={cn("relative inline-block text-left select-none", className)}>
+    <div
+      ref={containerRef}
+      className={cn("relative inline-block text-left select-none", className)}
+    >
       {/* Custom Trigger Button */}
       <button
         type="button"

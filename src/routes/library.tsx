@@ -1,9 +1,4 @@
-import {
-  createFileRoute,
-  Link,
-  Outlet,
-  useLocation,
-} from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -31,10 +26,8 @@ function LibraryLayout() {
       <div className="flex flex-col gap-4 px-8 pt-7 pb-4">
         {/* Title & Search Bar */}
         <div className="flex items-center justify-between gap-6">
-          <h1 className="text-2xl font-bold tracking-tight text-white">
-            {t("library.title")}
-          </h1>
-          
+          <h1 className="text-2xl font-bold tracking-tight text-white">{t("library.title")}</h1>
+
           <div className="relative w-72">
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400 pointer-events-none" />
             <input

@@ -88,9 +88,7 @@ export function Sidebar() {
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-600/20">
             <Music className="h-4.5 w-4.5" />
           </div>
-          <span className="text-sm font-bold tracking-tight text-white">
-            {t("app.name")}
-          </span>
+          <span className="text-sm font-bold tracking-tight text-white">{t("app.name")}</span>
         </Link>
         <button
           onClick={toggleSidebar}
@@ -189,9 +187,7 @@ export function Sidebar() {
           </div>
           <div className="space-y-1">
             {playlists.length === 0 ? (
-              <p className="px-3 py-1.5 text-xs text-zinc-500 italic">
-                {t("playlist.empty")}
-              </p>
+              <p className="px-3 py-1.5 text-xs text-zinc-500 italic">{t("playlist.empty")}</p>
             ) : (
               playlists.map((playlist) => {
                 const active = isActive(`/playlists/${playlist.id}`);

@@ -1,12 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Play,
-  Shuffle,
-  Trash2,
-  Music,
-} from "lucide-react";
+import { Play, Shuffle, Trash2, Music } from "lucide-react";
 import { usePlaylistStore } from "@/stores/playlist-store";
 import { usePlayerStore } from "@/stores/player-store";
 import { useUIStore } from "@/stores/ui-store";
@@ -110,11 +105,7 @@ function PlaylistDetailPage() {
               <Shuffle className="h-4 w-4" />
               {t("player.shuffle")}
             </Button>
-            <Button
-              onClick={handleDelete}
-              variant="danger"
-              size="md"
-            >
+            <Button onClick={handleDelete} variant="danger" size="md">
               <Trash2 className="h-4 w-4" />
               {t("common.delete")}
             </Button>

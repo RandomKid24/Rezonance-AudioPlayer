@@ -7,7 +7,9 @@ function PlaylistsIndex() {
       <div className="flex h-16 w-16 items-center justify-center rounded-md bg-surface border border-border-default text-text-tertiary">
         <Music className="h-8 w-8" />
       </div>
-      <p className="text-sm font-semibold text-text-secondary">Select a playlist to start listening</p>
+      <p className="text-sm font-semibold text-text-secondary">
+        Select a playlist to start listening
+      </p>
     </div>
   );
 }

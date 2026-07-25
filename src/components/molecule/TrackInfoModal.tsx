@@ -1,7 +1,12 @@
 import { Music } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { useUIStore } from "@/stores/ui-store";
-import { formatDuration, getTrackDisplayTitle, getTrackDisplayArtist, getTrackDisplayAlbum } from "@/lib/utils";
+import {
+  formatDuration,
+  getTrackDisplayTitle,
+  getTrackDisplayArtist,
+  getTrackDisplayAlbum,
+} from "@/lib/utils";
 import type { Track } from "@/types";
 
 function InfoRow({ label, value }: { label: string; value: string | number | null | undefined }) {
@@ -31,11 +36,7 @@ export function TrackInfoModal() {
       <div className="flex flex-col items-center text-center">
         <div className="mb-4 flex h-36 w-36 items-center justify-center rounded-md bg-accent text-text-primary shadow-md overflow-hidden">
           {track.album_art_path ? (
-            <img
-              src={track.album_art_path}
-              alt=""
-              className="h-full w-full object-cover"
-            />
+            <img src={track.album_art_path} alt="" className="h-full w-full object-cover" />
           ) : (
             <Music className="h-10 w-10" />
           )}
@@ -68,18 +69,11 @@ export function TrackInfoModal() {
         <InfoRow label="Duration" value={formatDuration(track.duration_ms)} />
         <InfoRow label="Format" value={track.format?.toUpperCase()} />
         <InfoRow label="Bitrate" value={track.bitrate ? `${track.bitrate} kbps` : null} />
-        <InfoRow
-          label="Sample Rate"
-          value={track.sample_rate ? `${track.sample_rate} Hz` : null}
-        />
+        <InfoRow label="Sample Rate" value={track.sample_rate ? `${track.sample_rate} Hz` : null} />
         <InfoRow label="Channels" value={track.channels} />
         <InfoRow
           label="File Size"
-          value={
-            track.file_size > 0
-              ? `${(track.file_size / (1024 * 1024)).toFixed(2)} MB`
-              : null
-          }
+          value={track.file_size > 0 ? `${(track.file_size / (1024 * 1024)).toFixed(2)} MB` : null}
         />
         <InfoRow label="Play Count" value={track.play_count} />
         <InfoRow label="Rating" value={track.rating ? `${track.rating}/5` : null} />

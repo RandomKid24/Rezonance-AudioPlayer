@@ -14,15 +14,8 @@ interface PlaylistState {
   loadPlaylistTracks: (playlistId: number) => Promise<void>;
   createPlaylist: (name: string, description?: string) => Promise<number | null>;
   deletePlaylist: (playlistId: number) => Promise<void>;
-  addTrackToPlaylist: (
-    playlistId: number,
-    trackId: number,
-    position?: number,
-  ) => Promise<void>;
-  removeTrackFromPlaylist: (
-    playlistId: number,
-    trackId: number,
-  ) => Promise<void>;
+  addTrackToPlaylist: (playlistId: number, trackId: number, position?: number) => Promise<void>;
+  removeTrackFromPlaylist: (playlistId: number, trackId: number) => Promise<void>;
   setCurrentPlaylist: (playlist: Playlist | null) => void;
 }
 
@@ -73,10 +66,7 @@ export const usePlaylistStore = create<PlaylistState>((set, get) => ({
       await api.playlistDelete(playlistId);
       set((state) => ({
         playlists: state.playlists.filter((p) => p.id !== playlistId),
-        currentPlaylist:
-          state.currentPlaylist?.id === playlistId
-            ? null
-            : state.currentPlaylist,
+        currentPlaylist: state.currentPlaylist?.id === playlistId ? null : state.currentPlaylist,
         loading: false,
       }));
     } catch (err) {
@@ -102,9 +92,7 @@ export const usePlaylistStore = create<PlaylistState>((set, get) => ({
       await api.playlistRemoveTrack(playlistId, trackId);
       if (get().currentPlaylist?.id === playlistId) {
         set((state) => ({
-          playlistTracks: state.playlistTracks.filter(
-            (t) => t.id !== trackId,
-          ),
+          playlistTracks: state.playlistTracks.filter((t) => t.id !== trackId),
         }));
       }
       await get().loadPlaylists();

@@ -11,14 +11,7 @@ export interface ModalProps {
   className?: string;
 }
 
-export function Modal({
-  isOpen,
-  onClose,
-  title,
-  description,
-  children,
-  className,
-}: ModalProps) {
+export function Modal({ isOpen, onClose, title, description, children, className }: ModalProps) {
   if (!isOpen) return null;
 
   return (
@@ -41,7 +34,9 @@ export function Modal({
         {(title || description) && (
           <div className="mb-6 pr-8">
             {title && <h2 className="text-lg font-bold tracking-tight text-white">{title}</h2>}
-            {description && <p className="mt-1 text-xs text-zinc-400 leading-relaxed">{description}</p>}
+            {description && (
+              <p className="mt-1 text-xs text-zinc-400 leading-relaxed">{description}</p>
+            )}
           </div>
         )}
 

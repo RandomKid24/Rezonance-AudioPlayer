@@ -1,5 +1,11 @@
 import { Play, Pause, Heart, Music } from "lucide-react";
-import { cn, formatDuration, getTrackDisplayTitle, getTrackDisplayArtist, getTrackDisplayAlbum } from "@/lib/utils";
+import {
+  cn,
+  formatDuration,
+  getTrackDisplayTitle,
+  getTrackDisplayArtist,
+  getTrackDisplayAlbum,
+} from "@/lib/utils";
 import { usePlayerStore } from "@/stores/player-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useUIStore } from "@/stores/ui-store";
@@ -93,7 +99,12 @@ export function TrackRow({
             <span className="w-0.5 bg-accent rounded-full animate-eq-3" />
           </div>
         ) : (
-          <span className={cn("group-hover:hidden tabular-nums font-semibold", isCurrent ? "text-accent font-bold" : "text-text-tertiary")}>
+          <span
+            className={cn(
+              "group-hover:hidden tabular-nums font-semibold",
+              isCurrent ? "text-accent font-bold" : "text-text-tertiary",
+            )}
+          >
             {index + 1}
           </span>
         )}
@@ -121,11 +132,7 @@ export function TrackRow({
         {showAlbumArt && (
           <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-md bg-accent text-text-primary flex items-center justify-center shadow-sm">
             {track.album_art_path ? (
-              <img
-                src={track.album_art_path}
-                alt=""
-                className="h-full w-full object-cover"
-              />
+              <img src={track.album_art_path} alt="" className="h-full w-full object-cover" />
             ) : (
               <Music className="h-4 w-4" />
             )}
@@ -177,10 +184,7 @@ export function TrackRow({
               : "text-text-tertiary opacity-0 group-hover:opacity-100 hover:text-text-primary",
           )}
         >
-          <Heart
-            className="h-4 w-4"
-            fill={track.favorite ? "currentColor" : "none"}
-          />
+          <Heart className="h-4 w-4" fill={track.favorite ? "currentColor" : "none"} />
         </button>
       </span>
     </div>

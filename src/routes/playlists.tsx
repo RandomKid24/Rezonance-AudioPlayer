@@ -31,11 +31,7 @@ function PlaylistsLayout() {
             Create a playlist to organize your favorite songs into custom collections.
           </p>
         </div>
-        <Button
-          onClick={() => openModal("createPlaylist")}
-          variant="primary"
-          size="md"
-        >
+        <Button onClick={() => openModal("createPlaylist")} variant="primary" size="md">
           <Plus className="h-4 w-4" />
           {t("playlist.create")}
         </Button>
@@ -49,11 +45,7 @@ function PlaylistsLayout() {
       <div className="flex w-[260px] flex-shrink-0 flex-col border-r border-border-default bg-surface">
         <div className="flex items-center justify-between border-b border-border-default px-6 py-5">
           <h1 className="text-base font-bold text-text-primary">{t("playlist.title")}</h1>
-          <Button
-            onClick={() => openModal("createPlaylist")}
-            variant="primary"
-            size="icon"
-          >
+          <Button onClick={() => openModal("createPlaylist")} variant="primary" size="icon">
             <Plus className="h-4 w-4" />
           </Button>
         </div>

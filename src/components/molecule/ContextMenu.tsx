@@ -1,14 +1,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/stores/ui-store";
-import {
-  Play,
-  Plus,
-  Heart,
-  ListMusic,
-  Info,
-  ChevronRight,
-} from "lucide-react";
+import { Play, Plus, Heart, ListMusic, Info, ChevronRight } from "lucide-react";
 
 export function ContextMenu() {
   const contextMenu = useUIStore((s) => s.contextMenu);
@@ -66,12 +59,27 @@ export function ContextMenu() {
                 : "text-text-secondary hover:bg-surface-hover hover:text-text-primary",
             )}
           >
-            {item.label === "Play" && <Play className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />}
-            {item.label === "Play Next" && <Plus className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />}
-            {item.label === "Add to Favorites" && <Heart className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />}
-            {item.label === "Remove from Favorites" && <Heart className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" fill="currentColor" />}
-            {item.label === "Add to Playlist" && <ListMusic className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />}
-            {item.label === "Track Info" && <Info className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />}
+            {item.label === "Play" && (
+              <Play className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+            )}
+            {item.label === "Play Next" && (
+              <Plus className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+            )}
+            {item.label === "Add to Favorites" && (
+              <Heart className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+            )}
+            {item.label === "Remove from Favorites" && (
+              <Heart
+                className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent"
+                fill="currentColor"
+              />
+            )}
+            {item.label === "Add to Playlist" && (
+              <ListMusic className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+            )}
+            {item.label === "Track Info" && (
+              <Info className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+            )}
             <span className="flex-1">{item.label}</span>
             {!item.divider && (
               <ChevronRight className="h-3.5 w-3.5 text-text-tertiary opacity-0 transition-opacity group-hover:opacity-60" />

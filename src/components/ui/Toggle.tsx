@@ -7,12 +7,7 @@ export interface ToggleProps {
   className?: string;
 }
 
-export function Toggle({
-  checked,
-  onChange,
-  disabled = false,
-  className,
-}: ToggleProps) {
+export function Toggle({ checked, onChange, disabled = false, className }: ToggleProps) {
   return (
     <button
       type="button"
@@ -31,9 +26,7 @@ export function Toggle({
       <span
         className={cn(
           "absolute top-[2px] h-[18px] w-[18px] rounded-full shadow-md transition-transform duration-200 pointer-events-none",
-          checked
-            ? "left-[22px] bg-indigo-100 shadow-indigo-900/50"
-            : "left-[2px] bg-zinc-300",
+          checked ? "left-[22px] bg-indigo-100 shadow-indigo-900/50" : "left-[2px] bg-zinc-300",
         )}
       />
     </button>

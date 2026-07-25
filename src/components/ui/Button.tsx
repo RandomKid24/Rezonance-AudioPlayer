@@ -29,8 +29,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         "bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white shadow-md shadow-indigo-600/25 border border-indigo-500/50",
       secondary:
         "bg-[#1c1c28] border border-indigo-500/20 hover:bg-white/10 hover:border-indigo-500/40 text-zinc-300 hover:text-white shadow-sm",
-      ghost:
-        "text-zinc-400 hover:text-white hover:bg-white/10",
+      ghost: "text-zinc-400 hover:text-white hover:bg-white/10",
       outline:
         "border border-indigo-500/30 text-zinc-300 hover:text-white hover:bg-indigo-600/20 hover:border-indigo-500/50 bg-transparent",
       danger:

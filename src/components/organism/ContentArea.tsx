@@ -143,9 +143,7 @@ function TrackListView({
       if (!listRef.current) return;
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        const currentIndex = sortedTracks.findIndex(
-          (track) => track.id === currentTrack?.id,
-        );
+        const currentIndex = sortedTracks.findIndex((track) => track.id === currentTrack?.id);
         const nextIndex =
           e.key === "ArrowDown"
             ? Math.min(currentIndex + 1, sortedTracks.length - 1)
@@ -169,7 +167,9 @@ function TrackListView({
 
   const renderSortIndicator = (field: SortField) => {
     if (sortField !== field) return null;
-    return <span className="ml-1 text-indigo-400 font-bold">{sortDirection === "asc" ? "↑" : "↓"}</span>;
+    return (
+      <span className="ml-1 text-indigo-400 font-bold">{sortDirection === "asc" ? "↑" : "↓"}</span>
+    );
   };
 
   return (
@@ -413,9 +413,7 @@ export function ContentArea({
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#14141c] border border-white/[0.06] text-zinc-500">
           <ListMusic className="h-8 w-8" />
         </div>
-        <p className="text-sm font-semibold text-zinc-400">
-          {emptyMessage ?? t("library.empty")}
-        </p>
+        <p className="text-sm font-semibold text-zinc-400">{emptyMessage ?? t("library.empty")}</p>
       </div>
     );
   }
