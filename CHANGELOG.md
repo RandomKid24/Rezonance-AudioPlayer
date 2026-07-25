@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.3.0] - 2026-07-25
+
+### Added
+
+- **Keyboard Shortcut Engine & Key Badges**:
+  - Re-engineered hotkeys matching algorithm (`Cmd+Left/Right` for 10s skip, `Space`, `Cmd+Shift+Left/Right`, `Cmd+M`, `Cmd+F`, `Cmd+,`).
+  - Added reusable `KeyBadge` component with dual visual key icons (`⌘`, `⌥`, `⇧`, `⌃`, `␣`, `→`, `←`) and readable text labels.
+  - Added input field isolation so hotkeys do not fire while typing in text inputs or textareas.
+- **Fast Custom Tooltips & Dynamic Volume Scrubber**:
+  - Upgraded tooltips across the application to 100ms response time with integrated shortcut key badges.
+  - Implemented real-time 60fps thumb-tracking volume scrubber tooltip badge anchored dynamically above the slider handle.
+- **macOS Window Management & System Tray**:
+  - Fixed macOS window reopening after `Cmd + W` via Dock icon (`RunEvent::Reopen`) and System Tray click.
+  - Added always-on system tray icon featuring crisp unpadded `32x32.png` logo.
+  - Added rich text system tray menu with media controls (*Show/Hide Rezonance*, *Play/Pause*, *Next Track*, *Previous Track*, *Quit Rezonance*).
+  - Added dynamic tray hover tooltip updating to `"Now Playing: Song Title - Artist"`.
+- **Dark Indigo Glassmorphic UI Overhaul**:
+  - Overhauled `Select` dropdown popovers and `ContextMenu` to match `design.md` specifications (`bg-[#161622]/95`, `backdrop-blur-2xl`, `border-indigo-500/25`, glowing active states).
+
+---
+
 ## [0.2.0] - 2026-07-24
 
 ### Fixed

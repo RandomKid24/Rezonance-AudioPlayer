@@ -104,6 +104,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
         position: 0,
         duration: track.duration_ms,
       });
+      api.updateTrayInfo(track.title, track.artist).catch(() => {});
 
       // Call backend to actually play the audio
       const trackIds = newQueue.map((t) => t.id).filter((id): id is number => id != null);
@@ -179,6 +180,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       duration: nextTrack.duration_ms,
       isPlaying: true,
     });
+    api.updateTrayInfo(nextTrack.title, nextTrack.artist).catch(() => {});
 
     // Play the track at the correct queue position via backend
     const trackIds = queue.map((t) => t.id).filter((id): id is number => id != null);
@@ -216,6 +218,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       duration: prevTrack.duration_ms,
       isPlaying: true,
     });
+    api.updateTrayInfo(prevTrack.title, prevTrack.artist).catch(() => {});
 
     const trackIds = queue.map((t) => t.id).filter((id): id is number => id != null);
     if (trackIds.length > 0) {

@@ -19,6 +19,7 @@ import type { Track } from "@/types";
 import type { SortField } from "@/stores/library-store";
 
 import { Select } from "@/components/ui/Select";
+import { Tooltip } from "@/components/atom/Tooltip";
 
 interface ContentAreaProps {
   view: string;
@@ -79,41 +80,45 @@ function SortBar({ trackCount }: { trackCount: number }) {
             onChange={(v) => setSortField(v as SortField)}
             options={sortOptions.map((opt) => ({ label: opt.label, value: opt.field }))}
           />
-          <button
-            onClick={() => setSortField(sortField)}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 hover:text-white hover:border-indigo-500/40 hover:bg-[#1a1a24] transition-colors cursor-pointer"
-            title={`Direction: ${sortDirection}`}
-          >
-            <ArrowUpDown className="h-3.5 w-3.5" />
-          </button>
+          <Tooltip content={`Sort Direction: ${sortDirection}`}>
+            <button
+              onClick={() => setSortField(sortField)}
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 hover:text-white hover:border-indigo-500/40 hover:bg-[#1a1a24] transition-colors cursor-pointer"
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" />
+            </button>
+          </Tooltip>
         </div>
 
         {/* View Mode Switcher */}
         <div className="flex items-center gap-0.5 rounded-xl border border-white/[0.06] bg-[#14141c] p-1">
-          <button
-            onClick={() => setViewMode("list")}
-            className={cn(
-              "rounded-lg p-1.5 transition-colors cursor-pointer",
-              viewMode === "list"
-                ? "bg-indigo-600/20 text-indigo-300 font-bold border border-indigo-500/30"
-                : "text-zinc-500 hover:text-white",
-            )}
-            title="List View"
-          >
-            <LayoutList className="h-4 w-4" />
-          </button>
-          <button
-            onClick={() => setViewMode("grid")}
-            className={cn(
-              "rounded-lg p-1.5 transition-colors cursor-pointer",
-              viewMode === "grid"
-                ? "bg-indigo-600/20 text-indigo-300 font-bold border border-indigo-500/30"
-                : "text-zinc-500 hover:text-white",
-            )}
-            title="Grid View"
-          >
-            <LayoutGrid className="h-4 w-4" />
-          </button>
+          <Tooltip content="Detailed List View">
+            <button
+              onClick={() => setViewMode("list")}
+              className={cn(
+                "rounded-lg p-1.5 transition-colors cursor-pointer",
+                viewMode === "list"
+                  ? "bg-indigo-600/20 text-indigo-300 font-bold border border-indigo-500/30"
+                  : "text-zinc-500 hover:text-white",
+              )}
+            >
+              <LayoutList className="h-4 w-4" />
+            </button>
+          </Tooltip>
+
+          <Tooltip content="Grid Cards View">
+            <button
+              onClick={() => setViewMode("grid")}
+              className={cn(
+                "rounded-lg p-1.5 transition-colors cursor-pointer",
+                viewMode === "grid"
+                  ? "bg-indigo-600/20 text-indigo-300 font-bold border border-indigo-500/30"
+                  : "text-zinc-500 hover:text-white",
+              )}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+          </Tooltip>
         </div>
       </div>
     </div>

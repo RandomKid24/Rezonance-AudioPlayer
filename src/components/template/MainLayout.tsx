@@ -12,6 +12,7 @@ import { usePlayerStore } from "@/stores/player-store";
 import { useLibraryStore } from "@/stores/library-store";
 import { useSettingsStore } from "@/stores/settings-store";
 import { usePlaylistStore } from "@/stores/playlist-store";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { PanelLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ interface MainLayoutProps {
 }
 
 export function MainLayout({ children }: MainLayoutProps) {
+  const navigate = useNavigate();
   const sidebarOpen = useUIStore((s) => s.sidebarOpen);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
   const sidebarWidth = useUIStore((s) => s.sidebarWidth);
@@ -57,25 +59,56 @@ export function MainLayout({ children }: MainLayoutProps) {
       if (!binding) return false;
       const parts = binding.toLowerCase().split("+");
       const key = parts[parts.length - 1];
-      const needCtrl = parts.includes("ctrl") || parts.includes("cmdorctrl");
+      const needCtrl =
+        parts.includes("ctrl") || parts.includes("cmdorctrl") || parts.includes("cmd");
       const needShift = parts.includes("shift");
       const needAlt = parts.includes("alt") || parts.includes("option");
 
-      const isMac = navigator.userAgent.includes("Mac");
+      const isMac = typeof navigator !== "undefined" && navigator.userAgent.includes("Mac");
       const modKey = isMac ? event.metaKey : event.ctrlKey;
 
       if (needCtrl && !modKey) return false;
-      if (!needCtrl && modKey) return false;
+      if (!needCtrl && (event.metaKey || event.ctrlKey)) return false;
       if (needShift && !event.shiftKey) return false;
+      if (!needShift && event.shiftKey) return false;
       if (needAlt && !event.altKey) return false;
-      if (needAlt && event.altKey && !parts.includes("alt")) return false;
+      if (!needAlt && event.altKey) return false;
 
       const eventKey = event.key.toLowerCase();
-      if (eventKey !== key && event.code.toLowerCase() !== `key${key}`) return false;
-      return true;
+      const eventCode = event.code.toLowerCase();
+
+      if (key === "space") {
+        return eventKey === " " || eventKey === "space" || eventCode === "space";
+      }
+      if (key === "right" || key === "arrowright") {
+        return eventKey === "arrowright" || eventCode === "arrowright";
+      }
+      if (key === "left" || key === "arrowleft") {
+        return eventKey === "arrowleft" || eventCode === "arrowleft";
+      }
+      if (key === "up" || key === "arrowup") {
+        return eventKey === "arrowup" || eventCode === "arrowup";
+      }
+      if (key === "down" || key === "arrowdown") {
+        return eventKey === "arrowdown" || eventCode === "arrowdown";
+      }
+      if (key === "," || key === "comma") {
+        return eventKey === "," || eventCode === "comma";
+      }
+
+      return eventKey === key || eventCode === `key${key}`;
     }
 
     function handleKeyDown(event: KeyboardEvent) {
+      const activeEl = document.activeElement;
+      const isInput =
+        activeEl &&
+        (activeEl.tagName === "INPUT" ||
+          activeEl.tagName === "TEXTAREA" ||
+          (activeEl as HTMLElement).isContentEditable);
+
+      if (isInput) return;
+
       if (matchesShortcut(event, shortcuts.app_play_pause)) {
         event.preventDefault();
         togglePlay();
@@ -103,6 +136,9 @@ export function MainLayout({ children }: MainLayoutProps) {
       } else if (matchesShortcut(event, shortcuts.app_search)) {
         event.preventDefault();
         setSearchOpen(!searchOpen);
+      } else if (matchesShortcut(event, shortcuts.app_settings)) {
+        event.preventDefault();
+        navigate({ to: "/settings" });
       } else if (matchesShortcut(event, shortcuts.app_toggle_sidebar)) {
         event.preventDefault();
         toggleSidebar();
@@ -137,6 +173,7 @@ export function MainLayout({ children }: MainLayoutProps) {
     searchOpen,
     setSearchOpen,
     toggleSidebar,
+    navigate,
   ]);
 
   useEffect(() => {

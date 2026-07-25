@@ -19,9 +19,12 @@ import {
 import { cn, formatDuration, getTrackDisplayTitle, getTrackDisplayArtist } from "@/lib/utils";
 import { usePlayerStore } from "@/stores/player-store";
 import { useLibraryStore } from "@/stores/library-store";
+import { useSettingsStore } from "@/stores/settings-store";
+import { Tooltip } from "@/components/atom/Tooltip";
 
 export function NowPlayingBar() {
   const { t } = useTranslation();
+  const settings = useSettingsStore((s) => s.settings);
   const {
     isPlaying,
     currentTrack,
@@ -44,6 +47,7 @@ export function NowPlayingBar() {
     skipBackward,
   } = usePlayerStore();
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
+  const [volumeHovered, setVolumeHovered] = useState(false);
 
   // Local drag state so controlled React inputs don't fight the drag
   const [localVolume, setLocalVolume] = useState<number | null>(null);
@@ -147,72 +151,93 @@ export function NowPlayingBar() {
         <div className="flex flex-1 max-w-[560px] flex-col items-center gap-2 px-4">
           {/* Transport buttons */}
           <div className="flex items-center gap-3">
-            <button
-              onClick={toggleShuffle}
-              title={t("player.shuffle")}
-              className={cn(
-                "rounded-lg p-1.5 transition-colors cursor-pointer",
-                shuffle ? "text-indigo-400" : "text-zinc-400 hover:text-white",
-              )}
-            >
-              <Shuffle className="h-4 w-4" />
-            </button>
+            <Tooltip content={t("player.shuffle")} shortcut={settings.shortcuts.app_shuffle}>
+              <button
+                onClick={toggleShuffle}
+                className={cn(
+                  "rounded-lg p-1.5 transition-colors cursor-pointer",
+                  shuffle ? "text-indigo-400" : "text-zinc-400 hover:text-white",
+                )}
+              >
+                <Shuffle className="h-4 w-4" />
+              </button>
+            </Tooltip>
 
-            <button
-              onClick={previous}
-              title={t("player.previous")}
-              className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:text-white cursor-pointer"
-            >
-              <SkipBack className="h-4 w-4" fill="currentColor" />
-            </button>
+            <Tooltip content={t("player.previous")} shortcut={settings.shortcuts.app_previous}>
+              <button
+                onClick={previous}
+                className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:text-white cursor-pointer"
+              >
+                <SkipBack className="h-4 w-4" fill="currentColor" />
+              </button>
+            </Tooltip>
 
-            <button
-              onClick={() => skipBackward(10000)}
-              title={t("player.skipBackward")}
-              className="flex items-center gap-0.5 rounded-lg px-2 py-1 text-zinc-400 transition-colors hover:text-white cursor-pointer"
+            <Tooltip
+              content={t("player.skipBackward")}
+              shortcut={settings.shortcuts.app_skip_backward}
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span className="text-[10px] font-bold">10</span>
-            </button>
+              <button
+                onClick={() => skipBackward(10000)}
+                className="flex items-center gap-0.5 rounded-lg px-2 py-1 text-zinc-400 transition-colors hover:text-white cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span className="text-[10px] font-bold">10</span>
+              </button>
+            </Tooltip>
 
-            <button
-              onClick={togglePlay}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white transition-transform hover:scale-105 active:scale-95 shadow-lg shadow-indigo-600/30 cursor-pointer border border-indigo-400/30"
+            <Tooltip
+              content={isPlaying ? t("player.pause") : t("player.play")}
+              shortcut={settings.shortcuts.app_play_pause}
             >
-              {isPlaying ? (
-                <Pause className="h-4.5 w-4.5" fill="currentColor" />
-              ) : (
-                <Play className="ml-0.5 h-4.5 w-4.5" fill="currentColor" />
-              )}
-            </button>
+              <button
+                onClick={togglePlay}
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white transition-transform hover:scale-105 active:scale-95 shadow-lg shadow-indigo-600/30 cursor-pointer border border-indigo-400/30"
+              >
+                {isPlaying ? (
+                  <Pause className="h-4.5 w-4.5" fill="currentColor" />
+                ) : (
+                  <Play className="ml-0.5 h-4.5 w-4.5" fill="currentColor" />
+                )}
+              </button>
+            </Tooltip>
 
-            <button
-              onClick={() => skipForward(10000)}
-              title={t("player.skipForward")}
-              className="flex items-center gap-0.5 rounded-lg px-2 py-1 text-zinc-400 transition-colors hover:text-white cursor-pointer"
+            <Tooltip
+              content={t("player.skipForward")}
+              shortcut={settings.shortcuts.app_skip_forward}
             >
-              <span className="text-[10px] font-bold">10</span>
-              <RotateCw className="h-3.5 w-3.5" />
-            </button>
+              <button
+                onClick={() => skipForward(10000)}
+                className="flex items-center gap-0.5 rounded-lg px-2 py-1 text-zinc-400 transition-colors hover:text-white cursor-pointer"
+              >
+                <span className="text-[10px] font-bold">10</span>
+                <RotateCw className="h-3.5 w-3.5" />
+              </button>
+            </Tooltip>
 
-            <button
-              onClick={next}
-              title={t("player.next")}
-              className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:text-white cursor-pointer"
-            >
-              <SkipForward className="h-4 w-4" fill="currentColor" />
-            </button>
+            <Tooltip content={t("player.next")} shortcut={settings.shortcuts.app_next}>
+              <button
+                onClick={next}
+                className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:text-white cursor-pointer"
+              >
+                <SkipForward className="h-4 w-4" fill="currentColor" />
+              </button>
+            </Tooltip>
 
-            <button
-              onClick={toggleRepeat}
-              title={t("player.repeat")}
-              className={cn(
-                "rounded-lg p-1.5 transition-colors cursor-pointer",
-                repeat !== "off" ? "text-indigo-400" : "text-zinc-400 hover:text-white",
-              )}
-            >
-              {repeat === "one" ? <Repeat1 className="h-4 w-4" /> : <Repeat className="h-4 w-4" />}
-            </button>
+            <Tooltip content={t("player.repeat")} shortcut={settings.shortcuts.app_repeat}>
+              <button
+                onClick={toggleRepeat}
+                className={cn(
+                  "rounded-lg p-1.5 transition-colors cursor-pointer",
+                  repeat !== "off" ? "text-indigo-400" : "text-zinc-400 hover:text-white",
+                )}
+              >
+                {repeat === "one" ? (
+                  <Repeat1 className="h-4 w-4" />
+                ) : (
+                  <Repeat className="h-4 w-4" />
+                )}
+              </button>
+            </Tooltip>
           </div>
 
           {/* Progress Scrubber */}
@@ -241,14 +266,32 @@ export function NowPlayingBar() {
 
         {/* Right: Volume Slider */}
         <div className="flex w-[200px] flex-shrink-0 items-center justify-end gap-3">
-          <button
-            onClick={toggleMute}
-            title={t("player.mute")}
-            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:text-white cursor-pointer"
+          <Tooltip content={t("player.mute")} shortcut={settings.shortcuts.app_mute}>
+            <button
+              onClick={toggleMute}
+              className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:text-white cursor-pointer"
+            >
+              <VolumeIcon className="h-4 w-4" />
+            </button>
+          </Tooltip>
+          <div
+            className="relative flex w-[110px] items-center"
+            onWheel={handleVolumeWheel}
+            onMouseEnter={() => setVolumeHovered(true)}
+            onMouseLeave={() => setVolumeHovered(false)}
           >
-            <VolumeIcon className="h-4 w-4" />
-          </button>
-          <div className="relative flex w-[110px] items-center" onWheel={handleVolumeWheel}>
+            {volumeHovered && (
+              <div
+                className="pointer-events-none absolute bottom-full mb-2.5 z-50 flex items-center justify-center whitespace-nowrap rounded-md border border-white/15 bg-[#161622]/95 px-2 py-0.5 text-[11px] font-bold text-indigo-300 shadow-xl backdrop-blur-md transition-none select-none"
+                style={{
+                  left: `${displayVolume * 100}%`,
+                  transform: "translateX(-50%)",
+                }}
+              >
+                {muted ? t("player.mute") : `${Math.round(displayVolume * 100)}%`}
+                <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[#161622]/95" />
+              </div>
+            )}
             <input
               type="range"
               min={0}
@@ -256,6 +299,8 @@ export function NowPlayingBar() {
               step={0.01}
               value={displayVolume}
               onChange={handleVolumeChange}
+              onMouseDown={() => setVolumeHovered(true)}
+              onMouseUp={() => setVolumeHovered(false)}
               aria-label="Volume"
               className="w-full h-1.5 rounded-full cursor-pointer appearance-none outline-none"
               style={{

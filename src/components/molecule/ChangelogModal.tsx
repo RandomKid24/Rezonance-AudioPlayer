@@ -28,9 +28,49 @@ interface ChangelogRelease {
 
 const changelogData: ChangelogRelease[] = [
   {
-    version: "v0.2.0",
+    version: "v0.3.0",
     date: "July 25, 2026",
     badge: "Latest Release",
+    sections: [
+      {
+        title: "Keyboard Shortcuts & Key Badges",
+        icon: Zap,
+        items: [
+          "Fixed shortcut execution across all platforms (Cmd+Left/Right for 10s skip, Space, Cmd+Shift+Left/Right, Cmd+M, Cmd+F, Cmd+,).",
+          "Built KeyBadge component with dual visual icons (⌘, ⌥, ⇧, ⌃, ␣, →, ←) and text labels.",
+          "Prevented hotkeys from firing inside input fields and textareas.",
+        ],
+      },
+      {
+        title: "Fast Custom Tooltips & Dynamic Volume Scrubber",
+        icon: Sparkles,
+        items: [
+          "Upgraded tooltips to 100ms response time with integrated shortcut badges.",
+          "Added real-time 60fps thumb-tracking volume tooltip badge displaying exact volume percentage.",
+        ],
+      },
+      {
+        title: "macOS Window Management & System Tray",
+        icon: Cpu,
+        items: [
+          "Fixed macOS window reopening after Cmd+W via Dock icon (RunEvent::Reopen) and System Tray click.",
+          "Always-on system tray icon featuring crisp unpadded 32x32 Rezonance logo.",
+          "System tray context menu with media playback controls (Show/Hide, Play/Pause, Next, Previous, Quit).",
+          "Dynamic tray hover tooltip updating to 'Now Playing: Song Title - Artist'.",
+        ],
+      },
+      {
+        title: "UI & Glassmorphism Design Overhaul",
+        icon: Palette,
+        items: [
+          "Overhauled Select dropdowns and ContextMenu to match design.md dark indigo glassmorphism specs.",
+        ],
+      },
+    ],
+  },
+  {
+    version: "v0.2.0",
+    date: "July 25, 2026",
     sections: [
       {
         title: "Critical: Audio Playback Fixed",
@@ -229,7 +269,7 @@ export function ChangelogModal() {
       <div className="mt-6 flex items-center justify-between border-t border-white/[0.06] pt-4">
         <div className="flex items-center gap-1.5 text-xs text-zinc-500">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          <span>Rezonance v0.2.0 is up to date</span>
+          <span>Rezonance v0.3.0 is up to date</span>
         </div>
         <Button size="sm" onClick={closeModal}>
           Close

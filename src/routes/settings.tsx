@@ -24,6 +24,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import i18n from "@/lib/i18n";
+import { KeyBadge } from "@/components/atom/KeyBadge";
 import type { Settings } from "@/types";
 
 function NumberInput({
@@ -618,9 +619,7 @@ function SettingsPage() {
                   className="flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors hover:bg-white/[0.04]"
                 >
                   <span className="text-xs font-semibold text-zinc-300">{label}</span>
-                  <kbd className="rounded-lg border border-indigo-500/20 bg-[#121218] px-2.5 py-1 text-xs text-indigo-300 font-mono shadow-sm">
-                    {(settings.shortcuts[key] ?? t("common.none")) as string}
-                  </kbd>
+                  <KeyBadge shortcut={settings.shortcuts[key]} size="sm" />
                 </div>
               ))}
             </div>
@@ -634,7 +633,7 @@ function SettingsPage() {
           >
             <SettingRow
               label="Rezonance Audio Player"
-              description="Version 0.2.0 • High performance native audio player built with Tauri & MPV"
+              description="Version 0.3.0 • High performance native audio player built with Tauri & MPV"
             >
               <Button
                 variant="secondary"

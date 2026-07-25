@@ -1,21 +1,32 @@
 import { useState, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { KeyBadge } from "./KeyBadge";
 
 interface TooltipProps {
-  content: string;
+  content: ReactNode;
+  shortcut?: string | null;
   children: ReactNode;
   side?: "top" | "bottom" | "left" | "right";
+  delayMs?: number;
   className?: string;
 }
 
-export function Tooltip({ content, children, side = "top", className }: TooltipProps) {
+export function Tooltip({
+  content,
+  shortcut,
+  children,
+  side = "top",
+  delayMs = 100,
+  className,
+}: TooltipProps) {
   const [visible, setVisible] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const show = () => {
     clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(() => setVisible(true), 400);
+    timeoutRef.current = setTimeout(() => setVisible(true), delayMs);
   };
+
   const hide = () => {
     clearTimeout(timeoutRef.current);
     setVisible(false);
@@ -29,20 +40,28 @@ export function Tooltip({ content, children, side = "top", className }: TooltipP
   };
 
   return (
-    <div className="relative inline-flex" onMouseEnter={show} onMouseLeave={hide}>
+    <div
+      className="relative inline-flex"
+      onMouseEnter={show}
+      onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+    >
       {children}
       {visible && (
         <div
           className={cn(
-            "pointer-events-none absolute z-50 whitespace-nowrap rounded-md bg-surface-3 px-2 py-1 text-xs text-text shadow-lg",
-            "animate-in fade-in-0",
+            "pointer-events-none absolute z-[100] flex items-center gap-2 whitespace-nowrap rounded-lg border border-white/15 bg-[#161622]/95 px-2.5 py-1.5 text-xs font-medium text-zinc-200 shadow-xl backdrop-blur-md transition-all duration-150 ease-out animate-in fade-in-0 zoom-in-95",
             positionStyles[side],
             className,
           )}
         >
-          {content}
+          <span>{content}</span>
+          {shortcut && <KeyBadge shortcut={shortcut} size="sm" />}
         </div>
       )}
     </div>
   );
 }
+
+export default Tooltip;

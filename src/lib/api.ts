@@ -191,3 +191,11 @@ export async function settingsUpdate(settings: Settings): Promise<void> {
 export async function settingsReset(): Promise<Settings> {
   return invoke<Settings>("settings_reset");
 }
+
+export async function updateTrayInfo(title?: string | null, artist?: string | null): Promise<void> {
+  try {
+    await invoke<void>("update_tray_info", { title, artist });
+  } catch (err) {
+    console.warn("Failed to update tray info:", err);
+  }
+}

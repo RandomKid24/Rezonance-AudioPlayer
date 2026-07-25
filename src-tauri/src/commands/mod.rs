@@ -575,3 +575,25 @@ pub fn echo(value: String) -> String {
     tracing::info!(">>> ECHO received: {}", value);
     value
 }
+
+// ── System Tray Update ──
+
+#[tauri::command]
+pub fn update_tray_info(
+    app: tauri::AppHandle,
+    title: Option<String>,
+    artist: Option<String>,
+) -> Result<(), String> {
+    let tooltip = match (title, artist) {
+        (Some(t), Some(a)) if !t.is_empty() && !a.is_empty() => {
+            format!("Now Playing: {} - {}", t, a)
+        }
+        (Some(t), _) if !t.is_empty() => format!("Now Playing: {}", t),
+        _ => "Rezonance Audio Player".to_string(),
+    };
+
+    if let Some(tray) = app.tray_by_id("main-tray") {
+        let _ = tray.set_tooltip(Some(&tooltip));
+    }
+    Ok(())
+}

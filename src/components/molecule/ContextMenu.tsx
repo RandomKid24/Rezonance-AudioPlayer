@@ -38,12 +38,12 @@ export function ContextMenu() {
   return (
     <div
       ref={menuRef}
-      className="fixed z-[100] min-w-[220px] rounded-md border border-border-default bg-surface-elevated/95 backdrop-blur-xl py-2 shadow-2xl"
+      className="fixed z-[100] min-w-[220px] rounded-2xl border border-indigo-500/25 bg-[#161622]/95 backdrop-blur-2xl p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.85)] animate-in fade-in-0 zoom-in-95 duration-150 select-none"
       style={{ left: adjustedX, top: adjustedY }}
     >
       {items.map((item, i) =>
         item.divider ? (
-          <div key={i} className="my-1.5 mx-2 h-px bg-border-default" />
+          <div key={i} className="my-1.5 mx-2 h-px bg-indigo-500/15" />
         ) : (
           <button
             key={i}
@@ -53,36 +53,36 @@ export function ContextMenu() {
               closeContextMenu();
             }}
             className={cn(
-              "group flex w-full items-center gap-3 px-3.5 text-left text-xs font-medium transition-colors h-9 cursor-pointer",
+              "group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-all duration-150 cursor-pointer my-0.5 border border-transparent",
               item.disabled
-                ? "cursor-not-allowed opacity-50 text-text-tertiary"
-                : "text-text-secondary hover:bg-surface-hover hover:text-text-primary",
+                ? "cursor-not-allowed opacity-50 text-zinc-500"
+                : "text-zinc-300 hover:bg-indigo-600/15 hover:text-indigo-200 hover:border-indigo-500/20 active:scale-[0.98]",
             )}
           >
             {item.label === "Play" && (
-              <Play className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+              <Play className="h-3.5 w-3.5 opacity-80 group-hover:opacity-100 text-indigo-400" />
             )}
             {item.label === "Play Next" && (
-              <Plus className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+              <Plus className="h-3.5 w-3.5 opacity-80 group-hover:opacity-100 text-indigo-400" />
             )}
             {item.label === "Add to Favorites" && (
-              <Heart className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+              <Heart className="h-3.5 w-3.5 opacity-80 group-hover:opacity-100 text-indigo-400" />
             )}
             {item.label === "Remove from Favorites" && (
               <Heart
-                className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent"
+                className="h-3.5 w-3.5 opacity-80 group-hover:opacity-100 text-indigo-400"
                 fill="currentColor"
               />
             )}
             {item.label === "Add to Playlist" && (
-              <ListMusic className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+              <ListMusic className="h-3.5 w-3.5 opacity-80 group-hover:opacity-100 text-indigo-400" />
             )}
             {item.label === "Track Info" && (
-              <Info className="h-4 w-4 opacity-70 group-hover:opacity-100 text-accent" />
+              <Info className="h-3.5 w-3.5 opacity-80 group-hover:opacity-100 text-indigo-400" />
             )}
-            <span className="flex-1">{item.label}</span>
+            <span className="flex-1 truncate">{item.label}</span>
             {!item.divider && (
-              <ChevronRight className="h-3.5 w-3.5 text-text-tertiary opacity-0 transition-opacity group-hover:opacity-60" />
+              <ChevronRight className="h-3.5 w-3.5 text-zinc-500 opacity-0 transition-opacity group-hover:opacity-100 text-indigo-400" />
             )}
           </button>
         ),

@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 import { useUIStore } from "@/stores/ui-store";
 import { usePlaylistStore } from "@/stores/playlist-store";
 import { useLibraryStore } from "@/stores/library-store";
+import { useSettingsStore } from "@/stores/settings-store";
+import { Tooltip } from "@/components/atom/Tooltip";
 import type { MouseEvent } from "react";
 
 export function Sidebar() {
@@ -31,6 +33,7 @@ export function Sidebar() {
   const openModal = useUIStore((s) => s.openModal);
   const playlists = usePlaylistStore((s) => s.playlists);
   const trackCount = useLibraryStore((s) => s.trackCount);
+  const settings = useSettingsStore((s) => s.settings);
 
   const isActive = (path: string) => location.pathname === path;
   const isLibraryChild = location.pathname.startsWith("/library");
@@ -64,7 +67,12 @@ export function Sidebar() {
       badge: trackCount > 0 ? trackCount : undefined,
     },
     { to: "/playlists", icon: ListMusic, label: t("nav.playlists") },
-    { to: "/settings", icon: Settings, label: t("nav.settings") },
+    {
+      to: "/settings",
+      icon: Settings,
+      label: t("nav.settings"),
+      shortcut: settings.shortcuts.app_settings,
+    },
   ];
 
   const libraryItems = [
@@ -90,13 +98,18 @@ export function Sidebar() {
           </div>
           <span className="text-sm font-bold tracking-tight text-white">{t("app.name")}</span>
         </Link>
-        <button
-          onClick={toggleSidebar}
-          className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
-          title="Collapse Sidebar"
+        <Tooltip
+          content="Toggle Sidebar"
+          shortcut={settings.shortcuts.app_toggle_sidebar}
+          side="right"
         >
-          <PanelLeftClose className="h-4 w-4" />
-        </button>
+          <button
+            onClick={toggleSidebar}
+            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+          >
+            <PanelLeftClose className="h-4 w-4" />
+          </button>
+        </Tooltip>
       </div>
 
       {/* Main Navigation */}
@@ -227,7 +240,7 @@ export function Sidebar() {
           <Sparkles className="h-4 w-4 text-indigo-400" />
           <span>What's New</span>
           <span className="ml-auto rounded-full bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-bold text-indigo-400">
-            v0.2.0
+            v0.3.0
           </span>
         </button>
       </div>

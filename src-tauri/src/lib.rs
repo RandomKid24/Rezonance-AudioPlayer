@@ -99,27 +99,96 @@ pub fn run() {
             }
 
             // ── System tray ──
-            let use_tray = settings.general.close_to_tray || settings.general.minimize_to_tray;
-            if use_tray {
+            {
                 use tauri::tray::TrayIconBuilder;
-                use tauri::menu::{MenuBuilder, MenuItemBuilder};
+                use tauri::menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem};
 
-                let show_item = MenuItemBuilder::with_id("show", "Show Rezonance").build(app)?;
-                let quit_item = MenuItemBuilder::with_id("quit", "Quit").build(app)?;
+                let header_item = MenuItemBuilder::with_id("header", "Rezonance Audio Player")
+                    .enabled(false)
+                    .build(app)?;
+                let toggle_item = MenuItemBuilder::with_id("toggle", "Show / Hide Rezonance").build(app)?;
+                let play_pause_item = MenuItemBuilder::with_id("play_pause", "Play / Pause").build(app)?;
+                let next_item = MenuItemBuilder::with_id("next", "Next Track").build(app)?;
+                let prev_item = MenuItemBuilder::with_id("prev", "Previous Track").build(app)?;
+                let quit_item = MenuItemBuilder::with_id("quit", "Quit Rezonance").build(app)?;
+
+                let sep1 = PredefinedMenuItem::separator(app)?;
+                let sep2 = PredefinedMenuItem::separator(app)?;
+                let sep3 = PredefinedMenuItem::separator(app)?;
+
                 let tray_menu = MenuBuilder::new(app)
-                    .item(&show_item)
+                    .item(&header_item)
+                    .item(&sep1)
+                    .item(&toggle_item)
+                    .item(&sep2)
+                    .item(&play_pause_item)
+                    .item(&next_item)
+                    .item(&prev_item)
+                    .item(&sep3)
                     .item(&quit_item)
                     .build()?;
 
-                let _tray = TrayIconBuilder::new()
+                let tray_icon = image::load_from_memory(include_bytes!("../icons/32x32.png"))
+                    .ok()
+                    .map(|img| {
+                        let rgba = img.to_rgba8();
+                        let (width, height) = rgba.dimensions();
+                        tauri::image::Image::new_owned(rgba.into_raw(), width, height)
+                    })
+                    .or_else(|| app.default_window_icon().cloned());
+
+                let mut builder = TrayIconBuilder::with_id("main-tray")
                     .menu(&tray_menu)
-                    .tooltip("Rezonance Music Player")
+                    .tooltip("Rezonance Audio Player");
+
+                if let Some(icon) = tray_icon {
+                    builder = builder.icon(icon);
+                }
+
+                let _tray = builder
                     .on_menu_event(move |app, event| {
                         match event.id().as_ref() {
-                            "show" => {
+                            "toggle" => {
                                 if let Some(w) = app.get_webview_window("main") {
-                                    let _ = w.show();
-                                    let _ = w.set_focus();
+                                    let is_visible = w.is_visible().unwrap_or(false);
+                                    let is_minimized = w.is_minimized().unwrap_or(false);
+                                    if is_visible && !is_minimized {
+                                        let _ = w.hide();
+                                    } else {
+                                        let _ = w.unminimize();
+                                        let _ = w.show();
+                                        let _ = w.set_focus();
+                                    }
+                                }
+                            }
+                            "play_pause" => {
+                                let state = app.state::<state::AppState>();
+                                let inner = match state.inner.lock() {
+                                    Ok(g) => g,
+                                    Err(p) => p.into_inner(),
+                                };
+                                if let Some(ref p) = inner.player {
+                                    let _ = p.toggle_play();
+                                }
+                            }
+                            "next" => {
+                                let state = app.state::<state::AppState>();
+                                let inner = match state.inner.lock() {
+                                    Ok(g) => g,
+                                    Err(p) => p.into_inner(),
+                                };
+                                if let Some(ref p) = inner.player {
+                                    let _ = p.next();
+                                }
+                            }
+                            "prev" => {
+                                let state = app.state::<state::AppState>();
+                                let inner = match state.inner.lock() {
+                                    Ok(g) => g,
+                                    Err(p) => p.into_inner(),
+                                };
+                                if let Some(ref p) = inner.player {
+                                    let _ = p.previous();
                                 }
                             }
                             "quit" => {
@@ -129,33 +198,46 @@ pub fn run() {
                         }
                     })
                     .on_tray_icon_event(|tray, event| {
-                        if let tauri::tray::TrayIconEvent::DoubleClick { .. } = event {
-                            let app = tray.app_handle();
-                            if let Some(w) = app.get_webview_window("main") {
-                                let _ = w.show();
-                                let _ = w.set_focus();
+                        match event {
+                            tauri::tray::TrayIconEvent::Click {
+                                button: tauri::tray::MouseButton::Left,
+                                button_state: tauri::tray::MouseButtonState::Up,
+                                ..
                             }
+                            | tauri::tray::TrayIconEvent::DoubleClick { .. } => {
+                                let app = tray.app_handle();
+                                if let Some(w) = app.get_webview_window("main") {
+                                    let _ = w.unminimize();
+                                    let _ = w.show();
+                                    let _ = w.set_focus();
+                                }
+                            }
+                            _ => {}
                         }
                     })
                     .build(app)?;
                 info!("System tray icon created");
             }
 
-            // ── Close to tray / Minimize to tray ──
-            if use_tray {
-                let close_to_tray = settings.general.close_to_tray;
-                let minimize_to_tray = settings.general.minimize_to_tray;
-                if let Some(main_window) = app.get_webview_window("main") {
-                    let window_clone = main_window.clone();
-                    main_window.on_window_event(move |event| {
-                        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                            if close_to_tray || minimize_to_tray {
+            // ── Close to tray / Minimize to tray / macOS Cmd+W ──
+            if let Some(main_window) = app.get_webview_window("main") {
+                let window_clone = main_window.clone();
+                main_window.on_window_event(move |event| {
+                    if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                        #[cfg(target_os = "macos")]
+                        {
+                            api.prevent_close();
+                            let _ = window_clone.hide();
+                        }
+                        #[cfg(not(target_os = "macos"))]
+                        {
+                            if use_tray {
                                 api.prevent_close();
                                 let _ = window_clone.hide();
                             }
                         }
-                    });
-                }
+                    }
+                });
             }
 
             if settings.general.check_updates {
@@ -355,7 +437,20 @@ pub fn run() {
             commands::settings_get,
             commands::settings_update,
             commands::settings_reset,
+            commands::update_tray_info,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Resonance");
+        .build(tauri::generate_context!())
+        .expect("error while building Resonance")
+        .run(|app_handle, event| {
+            if let tauri::RunEvent::Reopen { has_visible_windows, .. } = event {
+                if !has_visible_windows {
+                    use tauri::Manager;
+                    if let Some(window) = app_handle.get_webview_window("main") {
+                        let _ = window.unminimize();
+                        let _ = window.show();
+                        let _ = window.set_focus();
+                    }
+                }
+            }
+        });
 }
