@@ -18,6 +18,7 @@ A technical record of every significant bug, regression, and architectural issue
 - [IPC Flooding from Volume Slider](#10-ipc-flooding-from-volume-slider)
 - [Blank Screen on Route Navigation Errors](#11-blank-screen-on-route-navigation-errors)
 - [mpv Null-Pointer Dereference in Event Parsing](#12-mpv-null-pointer-dereference-in-event-parsing)
+- [macOS "App is Damaged / Cannot be Opened" Error](#13-macos-app-is-damaged--cannot-be-opened-error)
 
 ---
 
@@ -273,6 +274,31 @@ if event_data.is_null() {
 
 ---
 
+## 13. macOS "App is Damaged / Cannot be Opened" Error
+
+**Severity:** High  
+**Symptom:** On macOS (especially Apple Silicon M1/M2/M3/M4 or macOS Ventura/Sonoma/Sequoia), launching the downloaded `.app` or `.dmg` fails with:
+- `"Rezonance" is damaged and can't be opened. You should move it to the Trash.`
+- `"Rezonance" cannot be opened because the developer cannot be verified.`
+
+**Root Cause:**  
+macOS Gatekeeper attaches an extended quarantine attribute (`com.apple.quarantine`) to files downloaded from web browsers. When an app built outside the Mac App Store is distributed without an Apple Developer ID code-signing certificate and notarization, Gatekeeper flags the app as damaged or untrusted.
+
+**Fix for Users:**  
+Remove the quarantine attribute using Terminal:
+```bash
+sudo xattr -rd com.apple.quarantine /Applications/Rezonance.app
+```
+Or perform ad-hoc code-signing:
+```bash
+codesign --force --deep --sign - /Applications/Rezonance.app
+```
+
+**Fix for Developers (CI/CD):**  
+Provide Apple Developer ID credentials in the build environment so Tauri automatically signs and notarizes the binary during release builds.
+
+---
+
 ## Summary
 
 | # | Issue | Severity | Category |
@@ -289,6 +315,7 @@ if event_data.is_null() {
 | 10 | IPC flooding from volume slider | Medium | Performance |
 | 11 | Blank screen on route errors | Medium | Frontend |
 | 12 | Null-pointer dereference in FFI | High | Memory safety |
+| 13 | macOS App Damaged / Gatekeeper error | High | macOS Security |
 
 ### Key Takeaways
 

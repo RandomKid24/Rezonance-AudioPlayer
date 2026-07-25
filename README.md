@@ -155,6 +155,31 @@ npm run tauri dev
 </details>
 
 <details>
+<summary><b>🍏 Troubleshooting & macOS Gatekeeper Fix</b></summary>
+
+<br/>
+
+If opening `Rezonance.app` on macOS triggers:
+
+> _"Rezonance" is damaged and can't be opened. You should move it to the Trash._
+
+This is caused by macOS **Gatekeeper** flagging unsigned binaries downloaded from the internet. Fix it by removing the quarantine flag in Terminal:
+
+```bash
+sudo xattr -rd com.apple.quarantine /Applications/Rezonance.app
+```
+
+Or perform ad-hoc local signing:
+
+```bash
+codesign --force --deep --sign - /Applications/Rezonance.app
+```
+
+See [ISSUES.md](ISSUES.md) for full technical details.
+
+</details>
+
+<details>
 <summary><b>🗄️ Database & Storage</b></summary>
 
 <br/>
